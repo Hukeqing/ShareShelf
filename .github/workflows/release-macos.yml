@@ -1,0 +1,109 @@
+name: Release macOS DMG
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Read release command
+        id: version
+        shell: bash
+        run: |
+          git log -1 --format=%B > "$RUNNER_TEMP/commit-message"
+          tag=$(bash scripts/release-tag.sh < "$RUNNER_TEMP/commit-message")
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [[ -z "$tag" ]]; then
+            echo "No /release command in the pushed commit."
+          fi
+
+  release:
+    needs: plan
+    if: needs.plan.outputs.tag != ''
+    runs-on: macos-26
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    concurrency:
+      group: macos-release-${{ needs.plan.outputs.tag }}
+      cancel-in-progress: false
+    env:
+      RELEASE_TAG: ${{ needs.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Build Apple Silicon app
+        shell: bash
+        run: |
+          [[ "$(uname -m)" == arm64 ]]
+          xcodebuild -version
+          xcodebuild -project ShareShelf.xcodeproj -scheme ShareShelf \
+            -destination 'generic/platform=macOS' -configuration Release \
+            -derivedDataPath "$RUNNER_TEMP/shareshelf-build" \
+            -disableAutomaticPackageResolution \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
+            MARKETING_VERSION="${RELEASE_TAG#v}" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" build
+
+      - name: Package Apple Silicon DMG
+        shell: bash
+        run: |
+          app="$RUNNER_TEMP/shareshelf-build/Build/Products/Release/ShareShelf.app"
+          dmg="$RUNNER_TEMP/release/ShareShelf-$RELEASE_TAG-macOS-arm64.dmg"
+          mkdir -p "$RUNNER_TEMP/release"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist" | grep -Fx "${RELEASE_TAG#v}"
+          ditto LICENSE "$app/Contents/Resources/LICENSE.txt"
+          ditto THIRD_PARTY_NOTICES.md "$app/Contents/Resources/THIRD_PARTY_NOTICES.md"
+          ditto LICENSES/MPVKit-LGPL-3.0.txt "$app/Contents/Resources/MPVKit-LGPL-3.0.txt"
+          ditto Vendor/AMSMB2/LICENSE "$app/Contents/Resources/AMSMB2-LICENSE.txt"
+          ditto Vendor/AMSMB2/Dependencies/libsmb2/COPYING "$app/Contents/Resources/libsmb2-COPYING.txt"
+          bash scripts/create-macos-dmg.sh "$app" "$dmg"
+
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # A GITHUB_TOKEN tag push does not start another workflow. Keep publishing in this run.
+          if ! gh api "repos/$GH_REPO/git/ref/tags/$RELEASE_TAG" >/dev/null 2>&1; then
+            tag_object=$(gh api --method POST "repos/$GH_REPO/git/tags" \
+              -f tag="$RELEASE_TAG" -f message="Release $RELEASE_TAG" \
+              -f object="$GITHUB_SHA" -f type=commit \
+              -f 'tagger[name]=github-actions[bot]' \
+              -f 'tagger[email]=41898282+github-actions[bot]@users.noreply.github.com' --jq .sha)
+            gh api --method POST "repos/$GH_REPO/git/refs" \
+              -f ref="refs/tags/$RELEASE_TAG" -f sha="$tag_object" >/dev/null
+          fi
+          tag_target=$(gh api "repos/$GH_REPO/git/ref/tags/$RELEASE_TAG" --jq '.object | [.type, .sha] | @tsv')
+          read -r target_type tagged_commit <<< "$tag_target"
+          if [[ "$target_type" == tag ]]; then
+            tag_target=$(gh api "repos/$GH_REPO/git/tags/$tagged_commit" --jq '.object | [.type, .sha] | @tsv')
+            read -r target_type tagged_commit <<< "$tag_target"
+          fi
+          [[ "$target_type" == commit && "$tagged_commit" == "$GITHUB_SHA" ]] ||
+            { echo "Release tag belongs to another commit."; exit 1; }
+
+          dmg="$RUNNER_TEMP/release/ShareShelf-$RELEASE_TAG-macOS-arm64.dmg"
+          test -f "$dmg"
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --verify-tag --draft --generate-notes --title "$RELEASE_TAG"
+          fi
+          if [[ "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" != true ]]; then
+            echo "Release is already published. Existing assets were left intact."
+            exit 0
+          fi
+          gh release upload "$RELEASE_TAG" --clobber "$dmg"
+          gh release edit "$RELEASE_TAG" --draft=false

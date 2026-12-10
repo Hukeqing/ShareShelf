@@ -1,0 +1,15 @@
+.DS_Store
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# Local signing and configuration
+.env
+.env.*
+!.env.example
+*.local.xcconfig
+*.p12
+*.mobileprovision
+*.provisionprofile
+*.xcarchive
+*.ipa

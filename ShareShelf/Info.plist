@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.shareshelf.client.drag</string>
+			<key>UTTypeDescription</key>
+			<string>ShareShelf File Drag</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+		</dict>
+	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>连接您家中的 SMB 服务器，浏览和管理共享文件。</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>解锁已保存的 SMB 登录信息，以连接家庭共享。</string>
+	<key>CFBundleDisplayName</key>
+	<string>ShareShelf</string>
+</dict>
+</plist>

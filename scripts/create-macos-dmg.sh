@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+app=${1:?Usage: create-macos-dmg.sh path/to/ShareShelf.app output.dmg}
+dmg=${2:?Missing output path}
+resources="$app/Contents/Resources"
+
+check_arm64() {
+    local binary=$1
+    if [[ "$(lipo -archs "$binary")" != arm64 ]]; then
+        echo "Expected an arm64-only binary: $binary" >&2
+        exit 1
+    fi
+}
+
+check_arm64 "$app/Contents/MacOS/ShareShelf"
+check_arm64 "$app/Contents/Frameworks/AMSMB2.framework/Versions/A/AMSMB2"
+plutil -lint "$resources/PrivacyInfo.xcprivacy"
+
+stage=$(mktemp -d "${TMPDIR:-/tmp}/shareshelf-dmg.XXXXXXXX")
+trap 'rm -rf "$stage"' EXIT
+ditto "$app" "$stage/ShareShelf.app"
+ln -s /Applications "$stage/Applications"
+hdiutil create -volname ShareShelf -srcfolder "$stage" -fs HFS+ -format UDZO "$dmg"
+hdiutil verify "$dmg"
