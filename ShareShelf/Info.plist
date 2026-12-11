@@ -16,9 +16,9 @@
 		</dict>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>连接您家中的 SMB 服务器，浏览和管理共享文件。</string>
+	<string>连接 SMB 服务器，以浏览和管理共享文件。</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>解锁已保存的 SMB 登录信息，以连接家庭共享。</string>
+	<string>解锁已保存的 SMB 登录信息，以连接服务器。</string>
 	<key>CFBundleDisplayName</key>
 	<string>ShareShelf</string>
 </dict>

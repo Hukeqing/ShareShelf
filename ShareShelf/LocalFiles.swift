@@ -39,9 +39,9 @@ final class LocalHomeAccess {
     @MainActor func authorize() async throws -> Bool {
         guard let home else { throw BrowserError.localAccess }
         let panel = NSOpenPanel()
-        panel.title = "授权访问本机个人目录"
-        panel.message = "已打开你的个人目录（~）。点「允许访问」即可确认。"
-        panel.prompt = "允许访问"
+        panel.title = String(localized: "授权访问本机个人目录")
+        panel.message = String(localized: "已打开你的个人目录（~）。点「允许访问」即可确认。")
+        panel.prompt = String(localized: "允许访问")
         panel.directoryURL = home
         panel.canChooseDirectories = true
         panel.canChooseFiles = false

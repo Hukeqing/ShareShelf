@@ -12,10 +12,10 @@ enum MusicMode: String, CaseIterable, Identifiable {
     var id: Self { self }
     var title: String {
         switch self {
-        case .stop: "听完暂停"
-        case .track: "单曲循环"
-        case .directory: "目录循环"
-        case .shuffle: "目录随机"
+        case .stop: String(localized: "听完暂停")
+        case .track: String(localized: "单曲循环")
+        case .directory: String(localized: "目录循环")
+        case .shuffle: String(localized: "目录随机")
         }
     }
 
@@ -384,7 +384,7 @@ final class MusicPlayback {
         if let failure, failure is BrowserError || BrowserError.isConnectionError(failure) {
             error = BrowserError.description(failure, local: file.item.location.isLocal)
         } else {
-            error = "无法播放此音频。请检查文件是否完整，或尝试其他编码。"
+            error = String(localized: "无法播放此音频。请检查文件是否完整，或尝试其他编码。")
         }
         wantsPlayback = false
         buffering = false
@@ -663,7 +663,7 @@ struct MusicPlayerPane: View {
     private var volumeSlider: some View {
         Slider(value: Binding(get: { Double(playback.volume) }, set: { playback.setVolume(Int($0)) }),
                in: 0...100, step: 5)
-            .accessibilityLabel("调整音量")
+            .accessibilityLabel(String(localized: "调整音量"))
             .accessibilityValue("\(playback.volume)%")
     }
     #endif
@@ -672,10 +672,10 @@ struct MusicPlayerPane: View {
         if let error = playback.error {
             VStack(spacing: 5) {
                 Text(error).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                Button("重试", systemImage: "arrow.clockwise") { retry = UUID() }
+                Button(String(localized: "重试"), systemImage: "arrow.clockwise") { retry = UUID() }
             }
         } else if playback.buffering && playback.downloadProgress == nil {
-            ProgressView(playback.time > 0 ? "正在缓冲…" : "正在打开音频…")
+            ProgressView(playback.time > 0 ? String(localized: "正在缓冲…") : String(localized: "正在打开音频…"))
                 .controlSize(.small)
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -759,7 +759,7 @@ struct MusicPlayerPane: View {
     private var trackDetails: some View {
         let tags = playback.tags
         let subtitle = [tags.artist ?? tags.albumArtist, tags.album].compactMap { $0 }.joined(separator: " · ")
-        let details = [tags.date, tags.genre, tags.track.map { "曲目 \($0)" }, tags.disc.map { "碟 \($0)" }]
+        let details = [tags.date, tags.genre, tags.track.map { String(localized: "曲目 \($0)") }, tags.disc.map { String(localized: "碟 \($0)") }]
             .compactMap { $0 }.joined(separator: " · ")
         return VStack(spacing: 5) {
             Text(title).font(isStandalone ? .title.weight(.semibold) : .title3.weight(.semibold))
@@ -772,7 +772,7 @@ struct MusicPlayerPane: View {
             }
             if !details.isEmpty { Text(details).font(.caption).foregroundStyle(.secondary).lineLimit(2) }
             if let composer = tags.composer, composer != tags.artist {
-                Text("作曲 \(composer)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(String(localized: "作曲 \(composer)")).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
         }
         .frame(maxWidth: .infinity)
@@ -815,13 +815,13 @@ struct MusicPlayerPane: View {
             scrubbing = editing
         })
         .disabled(playback.duration <= 0)
-        .accessibilityLabel("播放进度")
+        .accessibilityLabel(String(localized: "播放进度"))
     }
 
     private var controls: some View {
         HStack(spacing: isStandalone ? 17 : 16) {
             if isStandalone {
-                transportButton("上一首", icon: "backward.end.fill") {
+                transportButton(String(localized: "上一首"), icon: "backward.end.fill") {
                     if playback.time > 3 || !skip(-1, mode) { playback.seek(to: 0) }
                 }
                 .disabled(playback.duration <= 0)
@@ -839,13 +839,13 @@ struct MusicPlayerPane: View {
                     }
                     .contentShape(Capsule())
             }
-            .accessibilityLabel(playback.wantsPlayback ? "暂停" : "播放")
+            .accessibilityLabel(playback.wantsPlayback ? String(localized: "暂停") : String(localized: "播放"))
             #if os(macOS)
-            .help(isStandalone ? "播放或暂停（空格）" : "播放或暂停")
+            .help(isStandalone ? String(localized: "播放或暂停（空格）") : String(localized: "播放或暂停"))
             #endif
             .disabled(playback.error != nil)
             if isStandalone {
-                transportButton("下一首", icon: "forward.end.fill") { _ = skip(1, mode) }
+                transportButton(String(localized: "下一首"), icon: "forward.end.fill") { _ = skip(1, mode) }
                     .disabled(mode == .directory || mode == .shuffle ? !hasOtherTracks : !hasNext)
             }
         }
@@ -877,9 +877,9 @@ struct MusicPlayerPane: View {
             modeControl(compact: compactMode)
             if hasCaptions {
                 Menu {
-                    Picker("字幕与歌词", selection: Binding(get: { playback.caption }, set: playback.selectCaption)) {
-                        Text("关闭").tag(MusicPlayback.Caption.off)
-                        if playback.tags.lyrics != nil { Text("歌词").tag(MusicPlayback.Caption.lyrics) }
+                    Picker(String(localized: "字幕与歌词"), selection: Binding(get: { playback.caption }, set: playback.selectCaption)) {
+                        Text(String(localized: "关闭")).tag(MusicPlayback.Caption.off)
+                        if playback.tags.lyrics != nil { Text(String(localized: "歌词")).tag(MusicPlayback.Caption.lyrics) }
                         ForEach(playback.subtitleNames.indices, id: \.self) { index in
                             Text(playback.subtitleNames[index]).tag(MusicPlayback.Caption.embedded(index))
                         }
@@ -887,9 +887,9 @@ struct MusicPlayerPane: View {
                 } label: {
                     optionLabel { Image(systemName: "captions.bubble") }
                 }
-                .accessibilityLabel("字幕与歌词")
+                .accessibilityLabel(String(localized: "字幕与歌词"))
             }
-            adjustmentControl(.speed, title: "播放速度", value: rate(playback.speed), width: sliderWidth) {
+            adjustmentControl(.speed, title: String(localized: "播放速度"), value: rate(playback.speed), width: sliderWidth) {
                 Text(rate(playback.speed)).monospacedDigit()
             } slider: {
                 speedSlider
@@ -897,7 +897,7 @@ struct MusicPlayerPane: View {
             #if os(macOS)
             if isStandalone {
                 let percent = "\(playback.volume)%"
-                adjustmentControl(.volume, title: "音量", value: percent, width: sliderWidth) {
+                adjustmentControl(.volume, title: String(localized: "音量"), value: percent, width: sliderWidth) {
                     Label(percent, systemImage: playback.volume == 0 ? "speaker.slash" : "speaker.wave.2")
                         .labelStyle(.titleAndIcon)
                         .monospacedDigit()
@@ -943,7 +943,7 @@ struct MusicPlayerPane: View {
             .frame(maxWidth: 226)
             .background(.quaternary, in: Capsule())
             .accessibilityElement(children: .contain)
-            .accessibilityLabel("播放模式")
+            .accessibilityLabel(String(localized: "播放模式"))
             .transition(.opacity)
         } else {
             Button {
@@ -957,8 +957,8 @@ struct MusicPlayerPane: View {
                 .fixedSize()
             }
             .buttonStyle(.plain)
-            .help(isStandalone ? "展开播放模式" : "切换播放模式")
-            .accessibilityLabel("播放模式")
+            .help(isStandalone ? String(localized: "展开播放模式") : String(localized: "切换播放模式"))
+            .accessibilityLabel(String(localized: "播放模式"))
             .accessibilityValue(mode.title)
             .transition(.opacity)
         }
@@ -985,7 +985,7 @@ struct MusicPlayerPane: View {
                 .foregroundStyle(expanded ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
             }
             .buttonStyle(.plain)
-            .help(expanded ? "收起\(title)滑块" : "调整\(title)")
+            .help(expanded ? String(localized: "收起\(title)滑块") : String(localized: "调整\(title)"))
             .accessibilityLabel(title)
             .accessibilityValue(value)
             slider()
@@ -1007,9 +1007,9 @@ struct MusicPlayerPane: View {
             let index = min(max(Int($0.rounded()), 0), stops.count - 1)
             playback.setSpeed(stops[index])
         }), in: 0...Double(stops.count - 1), step: 1)
-        .accessibilityLabel("播放速度")
+        .accessibilityLabel(String(localized: "播放速度"))
         .accessibilityValue(rate(playback.speed))
-        .accessibilityHint("范围从 0.2 倍到 3 倍")
+        .accessibilityHint(String(localized: "范围从 0.2 倍到 3 倍"))
         .help("0.2×–3×")
     }
 
@@ -1017,7 +1017,7 @@ struct MusicPlayerPane: View {
         if let progress = manualDownloadProgress ?? playback.cacheProgress ?? playback.downloadProgress {
             let fraction = min(max(progress, 0), 1)
             let percentage = fraction.formatted(.percent.precision(.fractionLength(0)))
-            cacheIndicatorLabel("正在缓存 \(percentage)") {
+            cacheIndicatorLabel(String(localized: "正在缓存 \(percentage)")) {
                 ZStack {
                     Circle().strokeBorder(.secondary.opacity(0.24), lineWidth: 2)
                     Circle()
@@ -1029,9 +1029,9 @@ struct MusicPlayerPane: View {
                 }
                 .frame(width: isStandalone ? 18 : 26, height: isStandalone ? 18 : 26)
             }
-            .help("正在缓存 \(percentage)")
+            .help(String(localized: "正在缓存 \(percentage)"))
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("音频缓存进度")
+            .accessibilityLabel(String(localized: "音频缓存进度"))
             .accessibilityValue(percentage)
         } else if let cacheBadge {
             cacheIndicatorLabel(cacheBadge.title) {
@@ -1039,7 +1039,7 @@ struct MusicPlayerPane: View {
                     .font(.system(size: isStandalone ? 16 : 24))
                     .foregroundStyle(.tint)
             }
-            .help(cacheBadge == .manual ? "手动缓存会保留，可在设置中管理" : "自动缓存可由应用清理")
+            .help(cacheBadge == .manual ? String(localized: "手动缓存会保留，可在设置中管理") : String(localized: "自动缓存可由应用清理"))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(cacheBadge.title)
         }

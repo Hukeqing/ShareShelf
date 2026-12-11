@@ -13,7 +13,7 @@ struct Share: Hashable, Identifiable, Sendable {
     let root: [String]
     let icon: String
 
-    static let localHome = Share(id: "local-home", title: "个人目录", name: "", root: [], icon: "house")
+    static let localHome = Share(id: "local-home", title: String(localized: "个人目录"), name: "", root: [], icon: "house")
 
     var location: Location { Location(share: self, components: root) }
 }
@@ -78,7 +78,7 @@ struct RemoteFile: Hashable, Identifiable, Sendable {
     var isDotFile: Bool { name.hasPrefix(".") }
 
     func duplicateName(number: Int) -> String {
-        let suffix = number == 1 ? " 副本" : " 副本 \(number)"
+        let suffix = number == 1 ? String(localized: " 副本") : String(localized: " 副本 \(number)")
         let base = name as NSString
         guard !isDirectory, !base.pathExtension.isEmpty else { return name + suffix }
         return base.deletingPathExtension + suffix + "." + base.pathExtension
@@ -179,10 +179,10 @@ actor LoginKeychain {
         var errorDescription: String? {
             switch self {
             case .cancelled: nil
-            case .verificationUnavailable: "当前无法使用设备验证。你可以手动输入 SMB 账号和密码。"
-            case .verificationFailed: "验证未通过。请重试，或手动输入 SMB 账号和密码。"
-            case .credentialsUnavailable: "无法读取已保存的登录信息。请手动登录，并重新选择保存。"
-            case .storageUnavailable: "系统未能保存这次登录信息。你仍可手动连接。"
+            case .verificationUnavailable: String(localized: "当前无法使用设备验证。你可以手动输入 SMB 账号和密码。")
+            case .verificationFailed: String(localized: "验证未通过。请重试，或手动输入 SMB 账号和密码。")
+            case .credentialsUnavailable: String(localized: "无法读取已保存的登录信息。请手动登录，并重新选择保存。")
+            case .storageUnavailable: String(localized: "系统未能保存这次登录信息。你仍可手动连接。")
             }
         }
     }
@@ -225,8 +225,8 @@ actor LoginKeychain {
     func unlock(_ reference: Reference) async throws -> Credentials {
         let context = LAContext()
         defer { context.invalidate() }
-        context.localizedCancelTitle = "取消"
-        let reason = "解锁已保存的 SMB 登录信息，以连接家庭共享。"
+        context.localizedCancelTitle = String(localized: "取消")
+        let reason = String(localized: "解锁已保存的 SMB 登录信息，以连接家庭共享。")
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else {
             throw LoginError.verificationUnavailable
         }
@@ -425,25 +425,25 @@ enum BrowserError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidName: "请输入有效的名称。"
-        case .protectedLocation: "预置共享位置及其上级文件夹受到保护。"
-        case .invalidMove: "请选择同一共享中其他可用的目标文件夹。"
-        case .conflict: "目标位置已有同名项目。"
-        case .changed: "文件已发生变化。请刷新目录并重试。"
-        case .tooLarge: "文件超出预览大小上限。"
-        case .insufficientSpace: "设备空间不足，无法完成下载。"
-        case .invalidText: "无法识别文本编码。首版支持 UTF-8。"
-        case .invalidImage: "无法解码这张图片。"
-        case .invalidPDF: "无法打开此 PDF。"
-        case .lockedPDF: "此 PDF 需要密码。"
-        case .disconnected: "连接已断开，请重试连接。"
-        case .emptyResponse: "文件读取提前结束。请刷新目录并重试。"
-        case .configuration: "服务器配置无效，请在侧栏编辑服务器并检查地址和端口。"
-        case .noReachableEndpoint: "没有可连接的 SMB 地址。请检查当前网络、VPN 或局域网权限。"
-        case .operationInProgress: "另一项文件操作仍在进行，请稍后重试。"
-        case .invalidCopy: "请选择有效的目标文件夹。文件夹不能复制到自身或其子目录。"
-        case .localAccess: "请授权访问你的本机个人目录，并检查此项目的访问权限。"
-        case .unsupportedCopy: "此项目包含无法复制的文件类型或文件名。"
+        case .invalidName: String(localized: "请输入有效的名称。")
+        case .protectedLocation: String(localized: "预置共享位置及其上级文件夹受到保护。")
+        case .invalidMove: String(localized: "请选择同一共享中其他可用的目标文件夹。")
+        case .conflict: String(localized: "目标位置已有同名项目。")
+        case .changed: String(localized: "文件已发生变化。请刷新目录并重试。")
+        case .tooLarge: String(localized: "文件超出预览大小上限。")
+        case .insufficientSpace: String(localized: "设备空间不足，无法完成下载。")
+        case .invalidText: String(localized: "无法识别文本编码。首版支持 UTF-8。")
+        case .invalidImage: String(localized: "无法解码这张图片。")
+        case .invalidPDF: String(localized: "无法打开此 PDF。")
+        case .lockedPDF: String(localized: "此 PDF 需要密码。")
+        case .disconnected: String(localized: "连接已断开，请重试连接。")
+        case .emptyResponse: String(localized: "文件读取提前结束。请刷新目录并重试。")
+        case .configuration: String(localized: "服务器配置无效，请在侧栏编辑服务器并检查地址和端口。")
+        case .noReachableEndpoint: String(localized: "没有可连接的 SMB 地址。请检查当前网络、VPN 或局域网权限。")
+        case .operationInProgress: String(localized: "另一项文件操作仍在进行，请稍后重试。")
+        case .invalidCopy: String(localized: "请选择有效的目标文件夹。文件夹不能复制到自身或其子目录。")
+        case .localAccess: String(localized: "请授权访问你的本机个人目录，并检查此项目的访问权限。")
+        case .unsupportedCopy: String(localized: "此项目包含无法复制的文件类型或文件名。")
         }
     }
 
@@ -451,28 +451,28 @@ enum BrowserError: LocalizedError {
         if let known = error as? BrowserError { return known.localizedDescription }
         if local { return error.localizedDescription }
         guard let code = (error as? POSIXError)?.code else {
-            return "SMB 操作失败，请检查服务器是否可用后重试。"
+            return String(localized: "SMB 操作失败，请检查服务器是否可用后重试。")
         }
         switch code {
         case .EACCES, .EPERM:
-            return signingIn ? "登录或共享访问被拒绝。请检查账号、密码和共享权限。" : "服务器拒绝访问。请检查此项目的权限。"
+            return signingIn ? String(localized: "登录或共享访问被拒绝。请检查账号、密码和共享权限。") : String(localized: "服务器拒绝访问。请检查此项目的权限。")
         case .ENOTEMPTY:
-            return "服务器报告文件夹仍有内容。请刷新目录后重试。"
+            return String(localized: "服务器报告文件夹仍有内容。请刷新目录后重试。")
         case .ENOENT, .ENODEV:
-            return "共享或文件已不存在，或服务器地址无法解析。请核对入口并刷新。"
+            return String(localized: "共享或文件已不存在，或服务器地址无法解析。请核对入口并刷新。")
         case .EEXIST:
             return BrowserError.conflict.localizedDescription
         case .ENOSPC:
             return BrowserError.insufficientSpace.localizedDescription
         case .EPROTONOSUPPORT:
-            return "服务器未协商 SMB 3。请检查服务器的 SMB 版本设置。"
+            return String(localized: "服务器未协商 SMB 3。请检查服务器的 SMB 版本设置。")
         case .ENOTSUP where signingIn:
-            return "无法建立 SMB 3 加密连接。请检查服务器的协议和加密设置。"
+            return String(localized: "无法建立 SMB 3 加密连接。请检查服务器的协议和加密设置。")
         case .ETIMEDOUT:
-            return "连接超时。请检查网络、VPN 和服务器。"
+            return String(localized: "连接超时。请检查网络、VPN 和服务器。")
         default:
-            if isConnectionError(error) { return "无法连接服务器。请检查网络、VPN 和系统局域网权限。" }
-            return "SMB 操作失败（\(code.rawValue)）。请刷新目录后重试。"
+            if isConnectionError(error) { return String(localized: "无法连接服务器。请检查网络、VPN 和系统局域网权限。") }
+            return String(localized: "SMB 操作失败（\(code.rawValue)）。请刷新目录后重试。")
         }
     }
 

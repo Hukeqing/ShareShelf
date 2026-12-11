@@ -21,19 +21,19 @@ enum PhotoListStyle: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .names: "文件名"
-        case .thumbnails: "缩略图列表"
-        case .verticalWaterfall: "垂直瀑布流"
-        case .horizontalWaterfall: "水平瀑布流"
+        case .names: String(localized: "文件名")
+        case .thumbnails: String(localized: "缩略图列表")
+        case .verticalWaterfall: String(localized: "垂直瀑布流")
+        case .horizontalWaterfall: String(localized: "水平瀑布流")
         }
     }
 
     var segmentTitle: String {
         switch self {
         case .names: title
-        case .thumbnails: "缩略图"
-        case .verticalWaterfall: "垂直瀑布"
-        case .horizontalWaterfall: "水平瀑布"
+        case .thumbnails: String(localized: "缩略图")
+        case .verticalWaterfall: String(localized: "垂直瀑布")
+        case .horizontalWaterfall: String(localized: "水平瀑布")
         }
     }
 
@@ -163,7 +163,7 @@ struct PhotoCanvas<Surface: View>: View {
     #if os(iOS)
     private var header: some View {
         HStack(spacing: 6) {
-            if let close = navigation.close { photoButton("关闭", icon: "xmark", action: close) }
+            if let close = navigation.close { photoButton(String(localized: "关闭"), icon: "xmark", action: close) }
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.name)
                     .font(.callout.weight(.semibold))
@@ -171,16 +171,16 @@ struct PhotoCanvas<Surface: View>: View {
                     .truncationMode(.middle)
                     .help(item.name)
                 if let photo {
-                    Text("\(photo.width) × \(photo.height) 像素")
+                    Text(String(localized: "\(photo.width) × \(photo.height) 像素"))
                         .font(.caption2.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
             }
             .padding(.leading, 5)
             Spacer(minLength: 0)
-            photoButton(navigation.showsList ? "隐藏左侧列表" : "显示左侧列表",
+            photoButton(navigation.showsList ? String(localized: "隐藏左侧列表") : String(localized: "显示左侧列表"),
                         icon: "sidebar.left", action: navigation.toggleList)
-            photoButton("隐藏右侧图片", icon: "sidebar.right", action: navigation.hideCanvas)
+            photoButton(String(localized: "隐藏右侧图片"), icon: "sidebar.right", action: navigation.hideCanvas)
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 8)
@@ -196,8 +196,8 @@ struct PhotoCanvas<Surface: View>: View {
 
     private var sizeControls: some View {
         HStack(spacing: 3) {
-            sizeButton("1:1", help: "按原始像素尺寸查看", mode: .actualSize)
-            sizeButton("平铺窗口", help: "按比例填满图片区域", mode: .fill)
+            sizeButton("1:1", help: String(localized: "按原始像素尺寸查看"), mode: .actualSize)
+            sizeButton(String(localized: "平铺窗口"), help: String(localized: "按比例填满图片区域"), mode: .fill)
         }
         .buttonStyle(.plain)
         .padding(4)
@@ -229,7 +229,7 @@ struct PhotoCanvas<Surface: View>: View {
     private var footer: some View {
         HStack(spacing: 12) {
             HStack(spacing: 2) {
-                photoButton("上一张", icon: "chevron.left") { navigation.change(-1) }
+                photoButton(String(localized: "上一张"), icon: "chevron.left") { navigation.change(-1) }
                     .disabled(navigation.index == 0)
                     #if os(iOS)
                     .keyboardShortcut(.leftArrow, modifiers: [])
@@ -237,15 +237,15 @@ struct PhotoCanvas<Surface: View>: View {
                 Text("\(navigation.index + 1) / \(navigation.count)")
                     .font(.caption.monospacedDigit())
                     .fixedSize()
-                    .accessibilityLabel("第 \(navigation.index + 1) 张，共 \(navigation.count) 张")
-                photoButton("下一张", icon: "chevron.right") { navigation.change(1) }
+                    .accessibilityLabel(String(localized: "第 \(navigation.index + 1) 张，共 \(navigation.count) 张"))
+                photoButton(String(localized: "下一张"), icon: "chevron.right") { navigation.change(1) }
                     .disabled(navigation.index + 1 == navigation.count)
                     #if os(iOS)
                     .keyboardShortcut(.rightArrow, modifiers: [])
                     #endif
             }
             HStack(spacing: 2) {
-                photoButton("缩小", icon: "minus") { zoom = max(1, zoom / 1.25) }
+                photoButton(String(localized: "缩小"), icon: "minus") { zoom = max(1, zoom / 1.25) }
                     .disabled(zoom <= 1)
                 Button {
                     selectSize(.fit)
@@ -255,10 +255,10 @@ struct PhotoCanvas<Surface: View>: View {
                         .frame(minWidth: 42, minHeight: 32)
                         .contentShape(Rectangle())
                 }
-                .accessibilityLabel("适合窗口")
+                .accessibilityLabel(String(localized: "适合窗口"))
                 .accessibilityValue(zoom.formatted(.percent.precision(.fractionLength(0))))
-                .help("适合窗口")
-                photoButton("放大", icon: "plus") { zoom = min(4, zoom * 1.25) }
+                .help(String(localized: "适合窗口"))
+                photoButton(String(localized: "放大"), icon: "plus") { zoom = min(4, zoom * 1.25) }
                     .disabled(zoom >= 4)
 
             }
@@ -316,16 +316,16 @@ struct PhotoSidebar: View {
             HStack(spacing: 6) {
                 Text(title).font(.headline).lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: 0)
-                Text("\(files.count.formatted()) 张图片")
+                Text(String(localized: "\(files.count) 张图片"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize()
                 if let close, !showsCanvas {
-                    photoButton("关闭", icon: "xmark", action: close)
+                    photoButton(String(localized: "关闭"), icon: "xmark", action: close)
                 }
                 #if os(iOS)
-                photoButton(showsCanvas ? "隐藏右侧图片" : "显示右侧图片", icon: "sidebar.right", action: toggleCanvas)
-                photoButton("隐藏左侧列表", icon: "sidebar.left", action: hideList)
+                photoButton(showsCanvas ? String(localized: "隐藏右侧图片") : String(localized: "显示右侧图片"), icon: "sidebar.right", action: toggleCanvas)
+                photoButton(String(localized: "隐藏左侧列表"), icon: "sidebar.left", action: hideList)
                     .disabled(!showsCanvas)
                 #endif
             }
@@ -370,7 +370,7 @@ struct PhotoSidebar: View {
             .frame(maxWidth: 250)
             .background(.quaternary, in: Capsule())
             .accessibilityElement(children: .contain)
-            .accessibilityLabel("列表显示方式")
+            .accessibilityLabel(String(localized: "列表显示方式"))
             .font(.caption)
             .transition(.opacity)
         } else {
@@ -385,8 +385,8 @@ struct PhotoSidebar: View {
                     .background(.quaternary, in: Capsule())
                     .contentShape(Capsule())
             }
-            .help("展开列表显示方式")
-            .accessibilityLabel("列表显示方式")
+            .help(String(localized: "展开列表显示方式"))
+            .accessibilityLabel(String(localized: "列表显示方式"))
             .accessibilityValue(style.title)
             .transition(.opacity)
         }
@@ -652,8 +652,8 @@ struct PhotoWindowControls: NSViewRepresentable {
 
         func update(showsList: Bool, showsCanvas: Bool, voiceOver: Bool) {
             self.voiceOver = voiceOver
-            configure(leftButton, label: showsList ? "隐藏左侧列表" : "显示左侧列表", enabled: !showsList || showsCanvas)
-            configure(rightButton, label: showsCanvas ? "隐藏右侧图片" : "显示右侧图片", enabled: !showsCanvas || showsList)
+            configure(leftButton, label: showsList ? String(localized: "隐藏左侧列表") : String(localized: "显示左侧列表"), enabled: !showsList || showsCanvas)
+            configure(rightButton, label: showsCanvas ? String(localized: "隐藏右侧图片") : String(localized: "显示右侧图片"), enabled: !showsCanvas || showsList)
             updateVisibility()
         }
 

@@ -36,7 +36,7 @@ private struct ShelfBrowser: View {
     @State private var selection: Destination?
     @State private var showingSettings = false
     #if os(macOS)
-    @State private var localModel = BrowserModel(server: ServerProfile(title: "本机", addresses: "", shareNames: ["本机"]))
+    @State private var localModel = BrowserModel(server: ServerProfile(title: String(localized: "本机"), addresses: "", shareNames: [String(localized: "本机")]))
     @State private var lastServerID: UUID?
     @State private var locations: [Destination: Location] = [:]
     @SceneStorage("ShareShelf.PreviewPaneVisible") private var showsPreview = false
@@ -89,25 +89,25 @@ private struct ShelfBrowser: View {
             }
         }
         #if os(macOS)
-        .alert("重命名收藏", isPresented: Binding(get: { renamingFavorite != nil }, set: { if !$0 { renamingFavorite = nil } })) {
-            TextField("收藏名称", text: $favoriteName)
-            Button("取消", role: .cancel) { renamingFavorite = nil }
-            Button("保存") {
+        .alert(String(localized: "重命名收藏"), isPresented: Binding(get: { renamingFavorite != nil }, set: { if !$0 { renamingFavorite = nil } })) {
+            TextField(String(localized: "收藏名称"), text: $favoriteName)
+            Button(String(localized: "取消"), role: .cancel) { renamingFavorite = nil }
+            Button(String(localized: "保存")) {
                 if let (model, location) = renamingFavorite { model.renameFavorite(location, to: favoriteName) }
                 renamingFavorite = nil
             }
         } message: {
-            Text("只修改侧栏名称。留空可恢复文件夹名称。")
+            Text(String(localized: "只修改侧栏名称。留空可恢复文件夹名称。"))
         }
         #endif
-        .alert("删除服务器？", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })) {
-            Button("取消", role: .cancel) { deleting = nil }
-            Button("删除服务器", role: .destructive) {
+        .alert(String(localized: "删除服务器？"), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })) {
+            Button(String(localized: "取消"), role: .cancel) { deleting = nil }
+            Button(String(localized: "删除服务器"), role: .destructive) {
                 guard let profile = deleting else { return }
                 deleting = nil
                 Task { await deleteProfile(profile) }
             }
-        } message: { Text("将从 ShareShelf 删除「\(deleting?.title ?? "")」及其保存的登录信息。服务器上的文件不会被删除。") }
+        } message: { Text(String(localized: "将从 ShareShelf 删除「\(deleting?.title ?? "")」及其保存的登录信息。服务器上的文件不会被删除。")) }
         .alert(item: $settingsError) { notice in
             Alert(title: Text(notice.title), message: Text(notice.detail))
         }
@@ -116,14 +116,14 @@ private struct ShelfBrowser: View {
     private var sidebar: some View {
         List(selection: $selection) {
             #if os(macOS)
-            Section("本机") {
+            Section(String(localized: "本机")) {
                 NavigationLink(value: Destination.local) {
-                    Label("本机个人目录", systemImage: "house")
+                    Label(String(localized: "本机个人目录"), systemImage: "house")
                 }
                 .fileDrop(model: localBrowserModel, to: Share.localHome.location)
             }
             #endif
-            Section("服务器") {
+            Section(String(localized: "服务器")) {
                 ForEach(profiles) { profile in
                     let model = sessions[profile.id]
                     NavigationLink(value: Destination.server(profile.id)) {
@@ -139,19 +139,19 @@ private struct ShelfBrowser: View {
                             #endif
                     }
                     .contextMenu {
-                        Button("编辑服务器", systemImage: "pencil") {
+                        Button(String(localized: "编辑服务器"), systemImage: "pencil") {
                             editor = ServerEdit(profile: profile)
                         }
                         .disabled(model?.isWriting == true || isConnecting(model))
                         if let model, model.isSignedIn {
-                            Button("退出登录", systemImage: "rectangle.portrait.and.arrow.right") {
+                            Button(String(localized: "退出登录"), systemImage: "rectangle.portrait.and.arrow.right") {
                                 if selection?.serverID == profile.id { selection = .server(profile.id) }
                                 Task { await model.signOut() }
                             }
                             .disabled(model.isWriting || isConnecting(model))
                         }
                         Divider()
-                        Button("删除服务器", systemImage: "trash", role: .destructive) { deleting = profile }
+                        Button(String(localized: "删除服务器"), systemImage: "trash", role: .destructive) { deleting = profile }
                             .foregroundStyle(.red)
                             .disabled(model?.isWriting == true || isConnecting(model))
                     }
@@ -164,12 +164,12 @@ private struct ShelfBrowser: View {
                             folderRow(favorite, title: model.favoriteTitle(favorite), icon: "star", model: model)
                                 .help(favorite.breadcrumb)
                                 .contextMenu {
-                                    Button("重命名收藏", systemImage: "pencil") {
+                                    Button(String(localized: "重命名收藏"), systemImage: "pencil") {
                                         favoriteName = model.favoriteTitle(favorite)
                                         renamingFavorite = (model, favorite)
                                     }
                                     Divider()
-                                    Button("从收藏移除", systemImage: "star.slash") {
+                                    Button(String(localized: "从收藏移除"), systemImage: "star.slash") {
                                         if selection == .folder(profile.id, favorite) { selection = .server(profile.id) }
                                         model.removeFavorite(favorite)
                                     }
@@ -179,7 +179,7 @@ private struct ShelfBrowser: View {
                     }
                 }
                 if profiles.isEmpty {
-                    Text("尚未添加服务器").foregroundStyle(.secondary)
+                    Text(String(localized: "尚未添加服务器")).foregroundStyle(.secondary)
                 }
             }
         }
@@ -187,10 +187,10 @@ private struct ShelfBrowser: View {
         .navigationTitle("ShareShelf")
         .safeAreaInset(edge: .bottom) {
             HStack(spacing: 16) {
-                Button("添加服务器", systemImage: "plus") { editor = ServerEdit(profile: nil) }
-                    .help("添加服务器")
-                Button("设置", systemImage: "gearshape") { showingSettings = true }
-                .help("设置")
+                Button(String(localized: "添加服务器"), systemImage: "plus") { editor = ServerEdit(profile: nil) }
+                    .help(String(localized: "添加服务器"))
+                Button(String(localized: "设置"), systemImage: "gearshape") { showingSettings = true }
+                .help(String(localized: "设置"))
                 Spacer()
             }
             .labelStyle(.iconOnly)
@@ -215,10 +215,10 @@ private struct ShelfBrowser: View {
 
     private func serverRow(_ profile: ServerProfile, model: BrowserModel?) -> some View {
         let status: (icon: String, title: String, color: Color) = switch model?.connection {
-        case .online: ("checkmark.circle.fill", "已连接", .green)
-        case .offline: ("exclamationmark.circle", "连接已断开", .orange)
-        case .unlocking, .signingIn, .reconnecting, .signingOut: ("ellipsis.circle", "正在连接", .accentColor)
-        default: ("circle", "未连接", .secondary)
+        case .online: ("checkmark.circle.fill", String(localized: "已连接"), .green)
+        case .offline: ("exclamationmark.circle", String(localized: "连接已断开"), .orange)
+        case .unlocking, .signingIn, .reconnecting, .signingOut: ("ellipsis.circle", String(localized: "正在连接"), .accentColor)
+        default: ("circle", String(localized: "未连接"), .secondary)
         }
         return HStack {
             Label(profile.title, systemImage: "server.rack").lineLimit(1)
@@ -263,8 +263,8 @@ private struct ShelfBrowser: View {
                             directory(model: model, root: root, destination: selection)
                                 .id(selection)
                         } else {
-                            ContentUnavailableView("未发现共享位置", systemImage: "externaldrive",
-                                                   description: Text("可右键编辑服务器，手动填写共享名称。"))
+                            ContentUnavailableView(String(localized: "未发现共享位置"), systemImage: "externaldrive",
+                                                   description: Text(String(localized: "可右键编辑服务器，手动填写共享名称。")))
                         }
                     } else {
                         LoginView(model: model).id(ObjectIdentifier(model))
@@ -276,8 +276,8 @@ private struct ShelfBrowser: View {
                 }
             }
         } else {
-            ContentUnavailableView("选择一个位置", systemImage: "folder",
-                                   description: Text("从侧边栏选择要浏览的位置，或添加 SMB 服务器。"))
+            ContentUnavailableView(String(localized: "选择一个位置"), systemImage: "folder",
+                                   description: Text(String(localized: "从侧边栏选择要浏览的位置，或添加 SMB 服务器。")))
         }
     }
 
@@ -360,8 +360,8 @@ private struct ShelfBrowser: View {
             try await LoginKeychain.shared.forgetSavedLogin(for: profile.profileKey)
             return true
         } catch {
-            settingsError = Notice(title: "无法删除已保存的登录",
-                                   detail: "系统钥匙串未能完成清理。服务器设置已保留，请在解锁钥匙串后重试。")
+            settingsError = Notice(title: String(localized: "无法删除已保存的登录"),
+                                   detail: String(localized: "系统钥匙串未能完成清理。服务器设置已保留，请在解锁钥匙串后重试。"))
             return false
         }
     }
@@ -426,24 +426,24 @@ private struct ServerForm: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField("服务器名称", text: $title)
-                TextField("地址与端口（多个地址用逗号分隔）", text: $addresses)
+                TextField(String(localized: "服务器名称"), text: $title)
+                TextField(String(localized: "地址与端口（多个地址用逗号分隔）"), text: $addresses)
                     #if os(iOS)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
                     #endif
-                TextField("共享名称（可选，用逗号分隔）", text: $shares)
+                TextField(String(localized: "共享名称（可选，用逗号分隔）"), text: $shares)
                 if let original, original.addresses != addresses || original.shareNames != names {
-                    Text("修改地址或共享后需要重新连接。")
+                    Text(String(localized: "修改地址或共享后需要重新连接。"))
                         .font(.caption).foregroundStyle(.secondary)
                 }
-                Text("共享名称留空时，登录后自动发现。服务器禁止列出共享时，可填写具体共享名称。")
+                Text(String(localized: "共享名称留空时，登录后自动发现。服务器禁止列出共享时，可填写具体共享名称。"))
                     .font(.caption).foregroundStyle(.secondary)
             }
             .formStyle(.grouped)
-            .navigationTitle(original == nil ? "添加服务器" : "编辑服务器")
+            .navigationTitle(original == nil ? String(localized: "添加服务器") : String(localized: "编辑服务器"))
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button("保存") { save(profile) }.disabled(!valid) }
+                ToolbarItem(placement: .cancellationAction) { Button(String(localized: "取消")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button(String(localized: "保存")) { save(profile) }.disabled(!valid) }
             }
         }
         #if os(macOS)

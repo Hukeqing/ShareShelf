@@ -35,11 +35,11 @@ enum PreviewKind: Equatable {
     var title: String {
         switch self {
         case .pdf: "PDF"
-        case .text: "文本"
-        case .image: "图片"
-        case .video: "视频"
-        case .audio: "音频"
-        case .unsupported: "文件"
+        case .text: String(localized: "文本")
+        case .image: String(localized: "图片")
+        case .video: String(localized: "视频")
+        case .audio: String(localized: "音频")
+        case .unsupported: String(localized: "文件")
         }
     }
 
@@ -291,10 +291,10 @@ struct FileViewer: View {
             .navigationTitle(active.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("关闭") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(String(localized: "关闭")) { dismiss() } }
                 if !siblings.isEmpty && horizontalSizeClass != .regular {
                     ToolbarItem(placement: .primaryAction) {
-                        Button("目录曲目", systemImage: "list.bullet") { showsFiles = true }
+                        Button(String(localized: "目录曲目"), systemImage: "list.bullet") { showsFiles = true }
                     }
                 }
             }
@@ -316,10 +316,10 @@ struct FileViewer: View {
                             .accessibilityAddTraits(item.id == current ? .isSelected : [])
                         }
                     }
-                    .navigationTitle("目录曲目")
+                    .navigationTitle(String(localized: "目录曲目"))
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
-                        ToolbarItem(placement: .cancellationAction) { Button("完成") { showsFiles = false } }
+                        ToolbarItem(placement: .cancellationAction) { Button(String(localized: "完成")) { showsFiles = false } }
                     }
                 }
             }
@@ -381,7 +381,7 @@ struct FileViewer: View {
                     photoSidebar
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar {
-                            ToolbarItem(placement: .cancellationAction) { Button("完成") { showsFiles = false } }
+                            ToolbarItem(placement: .cancellationAction) { Button(String(localized: "完成")) { showsFiles = false } }
                         }
                 }
             }
@@ -393,7 +393,7 @@ struct FileViewer: View {
     private var photoSidebar: some View {
         let access = opening.item.id.isLocal || (opening.cache != nil && opening.cache === model.cache)
         return PhotoSidebar(
-            title: opening.item.id.parent?.title ?? "目录图片",
+            title: opening.item.id.parent?.title ?? String(localized: "目录图片"),
             files: siblings,
             selection: Binding(get: { active.id }, set: { location in
                 selected = location
@@ -465,7 +465,7 @@ struct FileViewer: View {
         #if os(macOS)
         didDecode = { width, height in
             guard active.id == item.id else { return }
-            photoDimensions = (item.id, "\(width) × \(height) 像素")
+            photoDimensions = (item.id, String(localized: "\(width) × \(height) 像素"))
         }
         #else
         didDecode = nil
@@ -481,11 +481,11 @@ struct FileViewer: View {
         let current = active.id
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 5) {
-                Text(opening.item.id.parent?.title ?? "目录曲目")
+                Text(opening.item.id.parent?.title ?? String(localized: "目录曲目"))
                     .font(.headline)
                     .lineLimit(1)
                     .truncationMode(.middle)
-                Text("\(files.count.formatted()) 首曲目")
+                Text(String(localized: "\(files.count) 首曲目"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -636,7 +636,7 @@ struct FileContent: View {
     var body: some View {
         if PreviewKind(item) == .unsupported {
             ContentUnavailableView {
-                Label("暂无适用的查看器", systemImage: "doc")
+                Label(String(localized: "暂无适用的查看器"), systemImage: "doc")
             } description: {
                 Text([item.name, item.fileExtension.isEmpty ? nil : item.fileExtension.uppercased(), item.sizeLabel]
                     .compactMap { $0 }.joined(separator: " · "))
@@ -693,7 +693,7 @@ private extension BrowserModel {
 }
 
 @ViewBuilder private func inaccessiblePhoto(_ item: RemoteFile, navigation: ImageNavigation?) -> some View {
-    let message = ContentUnavailableView("无法访问文件", systemImage: "lock", description: Text(item.name))
+    let message = ContentUnavailableView(String(localized: "无法访问文件"), systemImage: "lock", description: Text(item.name))
     if let navigation { PhotoCanvas(item: item, photo: nil, navigation: navigation, zoom: .constant(1)) { message } }
     else { message }
 }
@@ -731,15 +731,15 @@ struct FilePreview: View {
     @ViewBuilder private var surface: some View {
         switch content {
         case .loading:
-            ProgressView("正在读取文件…")
+            ProgressView(String(localized: "正在读取文件…"))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failure(let message):
             ContentUnavailableView {
-                Label("无法读取文件", systemImage: "exclamationmark.circle")
+                Label(String(localized: "无法读取文件"), systemImage: "exclamationmark.circle")
             } description: {
                 Text(message)
             } actions: {
-                Button("重试") { attempt = UUID() }
+                Button(String(localized: "重试")) { attempt = UUID() }
             }
         case .pdf(let document):
             PDFSurface(document: document)

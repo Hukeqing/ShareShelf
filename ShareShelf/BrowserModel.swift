@@ -3,9 +3,15 @@ import Foundation
 import Observation
 
 enum FileSort: String, Identifiable, CaseIterable {
-    case name = "名称"
-    case modified = "修改时间"
-    case size = "大小"
+    case name, modified, size
+
+    var title: String {
+        switch self {
+        case .name: String(localized: "名称")
+        case .modified: String(localized: "修改时间")
+        case .size: String(localized: "大小")
+        }
+    }
     var id: Self { self }
 
     func compare(_ first: RemoteFile, _ second: RemoteFile) -> Bool {
@@ -164,7 +170,7 @@ final class BrowserModel {
             } else {
                 let message = BrowserError.description(error, signingIn: true)
                 loginError = server.shareNames.isEmpty
-                    ? message + " 如果服务器不允许列出共享，请右键编辑服务器并填写共享名称。"
+                    ? message + String(localized: " 如果服务器不允许列出共享，请右键编辑服务器并填写共享名称。")
                     : message
             }
             connection = .signedOut
@@ -194,7 +200,7 @@ final class BrowserModel {
         } catch {
             connection = .offline
             if !(error is CancellationError) {
-                notice = Notice(title: "无法重新连接", detail: BrowserError.description(error))
+                notice = Notice(title: String(localized: "无法重新连接"), detail: BrowserError.description(error))
             }
         }
     }
@@ -254,7 +260,7 @@ final class BrowserModel {
         do {
             cacheStatus = try await next.loadFiles()
         } catch {
-            notice = Notice(title: "无法读取缓存", detail: "请检查应用的本地存储后重试。")
+            notice = Notice(title: String(localized: "无法读取缓存"), detail: String(localized: "请检查应用的本地存储后重试。"))
         }
         cacheObserver = Task { [weak self] in
             for await status in stream {
@@ -299,9 +305,9 @@ final class BrowserModel {
                 guard !Task.isCancelled, self.cache === cache else { return }
                 let failure = error as NSError
                 let detail = failure.domain == NSCocoaErrorDomain
-                    ? "无法写入本地缓存，请检查设备剩余空间后重试。"
+                    ? String(localized: "无法写入本地缓存，请检查设备剩余空间后重试。")
                     : BrowserError.description(error)
-                notice = Notice(title: "无法缓存文件", detail: detail)
+                notice = Notice(title: String(localized: "无法缓存文件"), detail: detail)
                 reportConnection(error, from: service)
             }
         }
@@ -312,8 +318,8 @@ final class BrowserModel {
             savedLogin = try await LoginKeychain.shared.replaceSavedLogin(input, for: server.profileKey)
         } catch {
             savedLogin = LoginKeychain.savedReference(for: server.profileKey)
-            notice = Notice(title: "本次登录未保存",
-                            detail: "无法更新系统钥匙串。你可以继续使用当前连接，稍后重试。")
+            notice = Notice(title: String(localized: "本次登录未保存"),
+                            detail: String(localized: "无法更新系统钥匙串。你可以继续使用当前连接，稍后重试。"))
         }
     }
 
@@ -447,7 +453,7 @@ final class BrowserModel {
                 if current?.isLocal == true { refresh() }
             }
         } catch {
-            notice = Notice(title: "无法授权个人目录", detail: BrowserError.localAccess.localizedDescription)
+            notice = Notice(title: String(localized: "无法授权个人目录"), detail: BrowserError.localAccess.localizedDescription)
         }
     }
     #endif
@@ -635,7 +641,7 @@ final class BrowserModel {
         for (index, item) in items.enumerated() {
             guard let parent = item.location.parent, item.location.isLocal == source.isLocal,
                   copyTarget != nil || source.contains(parent) else {
-                failures.append("\(item.name) · 该项目已不在当前目录。")
+                failures.append(String(localized: "\(item.name) · 该项目已不在当前目录。"))
                 continue
             }
             do {
@@ -684,16 +690,16 @@ final class BrowserModel {
             await refreshLocations(changed)
         }
         if skipped > 0 || !failures.isEmpty || uncertain != nil {
-            var parts = ["成功 \(completed.count) 项"]
-            if skipped > 0 { parts.append("同名跳过 \(skipped) 项") }
-            if !failures.isEmpty { parts.append("失败 \(failures.count) 项") }
-            if !failedFolderDeletes.isEmpty { parts.append("未完成的文件夹可能已删除部分内容。") }
+            var parts = [String(localized: "成功 \(completed.count) 项")]
+            if skipped > 0 { parts.append(String(localized: "同名跳过 \(skipped) 项")) }
+            if !failures.isEmpty { parts.append(String(localized: "失败 \(failures.count) 项")) }
+            if !failedFolderDeletes.isEmpty { parts.append(String(localized: "未完成的文件夹可能已删除部分内容。")) }
             if let uncertain {
-                parts.append("「\(uncertain)」结果待确认。请重新连接并核对源目录和目标目录。")
+                parts.append(String(localized: "「\(uncertain)」结果待确认。请重新连接并核对源目录和目标目录。"))
             }
-            if pending > 0 { parts.append("\(pending) 项未执行") }
+            if pending > 0 { parts.append(String(localized: "\(pending) 项未执行")) }
             let details = parts.joined(separator: " · ") + failures.prefix(4).map { "\n" + $0 }.joined()
-            notice = Notice(title: "操作结果", detail: details)
+            notice = Notice(title: String(localized: "操作结果"), detail: details)
         }
         return completed
     }

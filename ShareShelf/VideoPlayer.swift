@@ -26,29 +26,29 @@ struct VideoInformationPane: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 17) {
-                Label("视频信息", systemImage: "film")
+                Label(String(localized: "视频信息"), systemImage: "film")
                     .font(.headline)
                 Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 9) {
-                    if !item.fileExtension.isEmpty { row("格式", item.fileExtension.uppercased()) }
-                    if let size = item.sizeLabel { row("文件大小", size) }
+                    if !item.fileExtension.isEmpty { row(String(localized: "格式"), item.fileExtension.uppercased()) }
+                    if let size = item.sizeLabel { row(String(localized: "文件大小"), size) }
                     if let details {
-                        if details.duration > 0 { row("时长", videoTime(details.duration)) }
+                        if details.duration > 0 { row(String(localized: "时长"), videoTime(details.duration)) }
                         if let track = details.tracks.first(where: { $0.kind == .video }) {
-                            if let resolution = track.resolution { row("分辨率", resolution) }
-                            if let codec = track.codec { row("视频编码", codec.uppercased()) }
+                            if let resolution = track.resolution { row(String(localized: "分辨率"), resolution) }
+                            if let codec = track.codec { row(String(localized: "视频编码"), codec.uppercased()) }
                             if let profile = track.dolbyVisionProfile, profile > 0 {
-                                row("杜比视界", "Profile \(profile)")
+                                row(String(localized: "杜比视界"), String(localized: "配置 \(profile)"))
                             }
                             if let fps = track.fps, fps > 0 {
-                                row("帧率", fps.formatted(.number.precision(.fractionLength(0...2))) + " fps")
+                                row(String(localized: "帧率"), fps.formatted(.number.precision(.fractionLength(0...2))) + " fps")
                             }
                         }
                         if let audio = details.tracks.first(where: { $0.kind == .audio })?.codec {
-                            row("音频编码", audio.uppercased())
+                            row(String(localized: "音频编码"), audio.uppercased())
                         }
                         ForEach(VideoTrackKind.allCases) { kind in
                             let count = details.tracks.filter { $0.kind == kind }.count
-                            if count > 0 { row(kind.title, "\(count) 条") }
+                            if count > 0 { row(kind.title, String(localized: "\(count) 条")) }
                         }
                     }
                 }
@@ -56,13 +56,13 @@ struct VideoInformationPane: View {
                 if details == nil {
                     if let message {
                         Text(message).foregroundStyle(.secondary).font(.callout)
-                        Button("重试") { self.message = nil; attempt += 1 }
+                        Button(String(localized: "重试")) { self.message = nil; attempt += 1 }
                     } else {
-                        ProgressView("读取媒体信息…").controlSize(.small)
+                        ProgressView(String(localized: "读取媒体信息…")).controlSize(.small)
                     }
                 }
                 #if os(macOS)
-                Label("双击文件，在独立窗口播放", systemImage: "macwindow")
+                Label(String(localized: "双击文件，在独立窗口播放"), systemImage: "macwindow")
                     .font(.caption).foregroundStyle(.secondary)
                 #endif
             }
@@ -136,7 +136,7 @@ struct ShelfVideoPlayer: View {
                                  subtitleSource: subtitleSource, volume: $volume, muted: $muted)
                     .id(SessionID(item: item, source: source.identity, retry: retry))
             } else {
-                ContentUnavailableView("无法访问视频", systemImage: "lock", description: Text(item.name))
+                ContentUnavailableView(String(localized: "无法访问视频"), systemImage: "lock", description: Text(item.name))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
@@ -155,9 +155,9 @@ struct ShelfVideoPlayer: View {
             NavigationStack {
                 List {
                     Section {
-                        Toggle("自动播放下一集", isOn: $autoAdvance)
+                        Toggle(String(localized: "自动播放下一集"), isOn: $autoAdvance)
                     }
-                    Section("同目录视频") {
+                    Section(String(localized: "同目录视频")) {
                         ForEach(episodes) { entry in
                             Button {
                                 queueOpen = false
@@ -170,7 +170,7 @@ struct ShelfVideoPlayer: View {
                                     Text(entry.name).frame(maxWidth: .infinity, alignment: .leading)
                                     if cacheStatus.badge(for: entry) != nil {
                                         Image(systemName: "checkmark.circle").foregroundStyle(.secondary)
-                                            .accessibilityLabel("已缓存")
+                                            .accessibilityLabel(String(localized: "已缓存"))
                                     }
                                 }
                                 .contentShape(Rectangle())
@@ -180,8 +180,8 @@ struct ShelfVideoPlayer: View {
                         }
                     }
                 }
-                .navigationTitle("播放队列")
-                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { queueOpen = false } } }
+                .navigationTitle(String(localized: "播放队列"))
+                .toolbar { ToolbarItem(placement: .confirmationAction) { Button(String(localized: "完成")) { queueOpen = false } } }
             }
             #if os(macOS)
             .frame(width: 460, height: 510)
@@ -277,11 +277,11 @@ private struct VideoSessionView: View {
 
                 if let message {
                     ContentUnavailableView {
-                        Label("视频无法播放", systemImage: "exclamationmark.circle")
+                        Label(String(localized: "视频无法播放"), systemImage: "exclamationmark.circle")
                     } description: { Text(message) }
-                    actions: { Button("重试", action: retry).buttonStyle(.borderedProminent) }
+                    actions: { Button(String(localized: "重试"), action: retry).buttonStyle(.borderedProminent) }
                 } else if !isReady || playback.buffering {
-                    ProgressView(isReady ? "正在缓冲…" : "正在打开视频…")
+                    ProgressView(isReady ? String(localized: "正在缓冲…") : String(localized: "正在打开视频…"))
                         .padding(16)
                         .modifier(VideoGlass(shape: RoundedRectangle(cornerRadius: 18)))
                         .allowsHitTesting(false)
@@ -388,7 +388,7 @@ private struct VideoSessionView: View {
     private var topBar: some View {
         HStack(spacing: 12) {
             #if os(iOS)
-            button("关闭", "xmark", action: close)
+            button(String(localized: "关闭"), "xmark", action: close)
                 .modifier(VideoGlass(shape: Circle()))
             #endif
             HStack(spacing: 8) {
@@ -405,7 +405,7 @@ private struct VideoSessionView: View {
 
     @ViewBuilder private var cacheIndicator: some View {
         if item.id.isLocal || cacheBadge != nil {
-            Label(item.id.isLocal ? "本机" : "已缓存", systemImage: item.id.isLocal ? "internaldrive" : "checkmark.circle.fill")
+            Label(item.id.isLocal ? String(localized: "本机") : String(localized: "已缓存"), systemImage: item.id.isLocal ? "internaldrive" : "checkmark.circle.fill")
                 .font(.caption.weight(.semibold)).fixedSize()
                 .padding(.horizontal, 10).padding(.vertical, 9)
                 .modifier(VideoGlass(shape: Capsule()))
@@ -424,12 +424,12 @@ private struct VideoSessionView: View {
             .font(.caption.weight(.semibold)).fixedSize()
             .padding(.horizontal, 10).padding(.vertical, 9)
             .modifier(VideoGlass(shape: Capsule()))
-            .accessibilityLabel("视频缓存进度")
+            .accessibilityLabel(String(localized: "视频缓存进度"))
             .accessibilityValue(fraction.formatted(.percent.precision(.fractionLength(0))))
-            .help("已写入本地缓存的文件比例")
+            .help(String(localized: "已写入本地缓存的文件比例"))
         } else if isReady {
             let seconds = max(0, playback.bufferedUntil - playback.position)
-            Label(seconds >= 1 ? "已缓冲 \(Int(min(seconds, 999_999))) 秒" : "流式播放", systemImage: "waveform")
+            Label(seconds >= 1 ? String(localized: "已缓冲 \(Int(min(seconds, 999_999))) 秒") : String(localized: "流式播放"), systemImage: "waveform")
                 .font(.caption.weight(.semibold)).monospacedDigit().fixedSize()
                 .padding(.horizontal, 10).padding(.vertical, 9)
                 .modifier(VideoGlass(shape: Capsule()))
@@ -519,7 +519,7 @@ private struct VideoSessionView: View {
         }
         .frame(height: 26)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("播放进度")
+        .accessibilityLabel(String(localized: "播放进度"))
         .accessibilityValue(videoTime(scrub ?? playback.position))
         .accessibilityAdjustableAction { direction in
             switch direction {
@@ -532,14 +532,14 @@ private struct VideoSessionView: View {
 
     private var transport: some View {
         HStack(spacing: 0) {
-            button("上一集", "backward.end.fill") { if let previous { select(previous) } }
+            button(String(localized: "上一集"), "backward.end.fill") { if let previous { select(previous) } }
                 .disabled(previous == nil)
-            button("后退 15 秒", "gobackward.15") { jump(-15) }.disabled(!isReady)
-            button(playback.ended ? "重新播放" : playing ? "暂停" : "播放",
+            button(String(localized: "后退 15 秒"), "gobackward.15") { jump(-15) }.disabled(!isReady)
+            button(playback.ended ? String(localized: "重新播放") : playing ? String(localized: "暂停") : String(localized: "播放"),
                    playback.ended ? "arrow.counterclockwise" : playing ? "pause.fill" : "play.fill",
                    emphasized: true, action: togglePlayback).disabled(!isReady)
-            button("快进 15 秒", "goforward.15") { jump(15) }.disabled(!isReady)
-            button("下一集", "forward.end.fill") { if let next { select(next) } }
+            button(String(localized: "快进 15 秒"), "goforward.15") { jump(15) }.disabled(!isReady)
+            button(String(localized: "下一集"), "forward.end.fill") { if let next { select(next) } }
                 .disabled(next == nil)
         }
     }
@@ -553,26 +553,26 @@ private struct VideoSessionView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help("播放速度")
-            .accessibilityLabel("播放速度")
+            .help(String(localized: "播放速度"))
+            .accessibilityLabel(String(localized: "播放速度"))
             .popover(isPresented: Binding(get: { menu == .speed }, set: { if !$0 { dismissMenu(.speed) } })) {
                 speedMenu.presentationCompactAdaptation(.popover)
             }
 
-            button("音量", volumeSymbol) { menu = .volume; hideTask?.cancel() }
-                .accessibilityValue(muted ? "已静音" : "\(volume)%")
+            button(String(localized: "音量"), volumeSymbol) { menu = .volume; hideTask?.cancel() }
+                .accessibilityValue(muted ? String(localized: "已静音") : "\(volume)%")
                 .popover(isPresented: Binding(get: { menu == .volume }, set: { if !$0 { dismissMenu(.volume) } })) {
                     volumeMenu.presentationCompactAdaptation(.popover)
                 }
 
-            button("媒体轨道", "captions.bubble") { menu = .tracks; hideTask?.cancel() }
+            button(String(localized: "媒体轨道"), "captions.bubble") { menu = .tracks; hideTask?.cancel() }
                 .disabled(!isReady)
                 .popover(isPresented: Binding(get: { menu == .tracks }, set: { if !$0 { dismissMenu(.tracks) } })) {
                     trackMenu.presentationCompactAdaptation(.popover)
                 }
-            if hasQueue { button("播放队列", "list.bullet") { showQueue(); interact() } }
+            if hasQueue { button(String(localized: "播放队列"), "list.bullet") { showQueue(); interact() } }
             #if os(macOS)
-            button(windowControl.isFullScreen ? "退出全屏" : "进入全屏",
+            button(windowControl.isFullScreen ? String(localized: "退出全屏") : String(localized: "进入全屏"),
                    windowControl.isFullScreen ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right",
                    action: toggleFullScreen)
             #endif
@@ -588,16 +588,16 @@ private struct VideoSessionView: View {
 
     private var volumeMenu: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("音量").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Text(String(localized: "音量")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             HStack(spacing: 8) {
-                button(muted ? "取消静音" : "静音", muted ? "speaker.slash" : "speaker.wave.2") {
+                button(muted ? String(localized: "取消静音") : String(localized: "静音"), muted ? "speaker.slash" : "speaker.wave.2") {
                     muted.toggle()
                 }
                 Slider(value: Binding(get: { Double(volume) }, set: {
                     volume = Int($0)
                     muted = false
                 }), in: 0...100, step: 1)
-                .accessibilityLabel("调整音量")
+                .accessibilityLabel(String(localized: "调整音量"))
                 .accessibilityValue("\(volume)%")
 
                 Text("\(volume)%")
@@ -618,7 +618,7 @@ private struct VideoSessionView: View {
                     menu = nil
                     subtitlePicker = true
                 } label: {
-                    Label("加载外部字幕…", systemImage: "plus")
+                    Label(String(localized: "加载外部字幕…"), systemImage: "plus")
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
                 }
@@ -630,7 +630,7 @@ private struct VideoSessionView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(kind.title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                             if kind != .video {
-                                trackOption("关闭", selected: !tracks.contains(where: \.selected)) { setTrack(kind, nil) }
+                                trackOption(String(localized: "关闭"), selected: !tracks.contains(where: \.selected)) { setTrack(kind, nil) }
                             }
                             ForEach(tracks) { track in
                                 trackOption(track.label, selected: track.selected) { setTrack(kind, track.number) }
@@ -647,7 +647,7 @@ private struct VideoSessionView: View {
 
     private var speedMenu: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("播放速度").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Text(String(localized: "播放速度")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             ForEach([0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3], id: \.self) { value in
                 trackOption(value.formatted(.number.precision(.fractionLength(0...2))) + "×", selected: speed == value) {
                     speed = value
@@ -889,16 +889,16 @@ private struct VideoSubtitlePicker: View {
             List {
                 if let selection {
                     ProgressView {
-                        Text("正在读取 \(selection.name)…").lineLimit(2)
+                        Text(String(localized: "正在读取 \(selection.name)…")).lineLimit(2)
                     }
                 }
                 if let errorMessage {
                     Label(errorMessage, systemImage: "exclamationmark.circle")
                         .foregroundStyle(.secondary)
                 }
-                Section("当前视频目录") {
+                Section(String(localized: "当前视频目录")) {
                     if files.isEmpty {
-                        Text("此目录没有支持的字幕文件。").foregroundStyle(.secondary)
+                        Text(String(localized: "此目录没有支持的字幕文件。")).foregroundStyle(.secondary)
                     }
                     ForEach(files) { file in
                         Button {
@@ -912,12 +912,12 @@ private struct VideoSubtitlePicker: View {
                         .disabled(selection != nil)
                     }
                 }
-                Button("从其他位置选取…", systemImage: "folder") { showsImporter = true }
+                Button(String(localized: "从其他位置选取…"), systemImage: "folder") { showsImporter = true }
                     .disabled(selection != nil)
             }
-            .navigationTitle("加载字幕")
+            .navigationTitle(String(localized: "加载字幕"))
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("关闭") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(String(localized: "关闭")) { dismiss() } }
             }
         }
         #if os(macOS)
@@ -1197,10 +1197,10 @@ private enum VideoGestureToast {
     var accessibilityTitle: String {
         switch self {
         case .seek(let seconds, _):
-            let direction = seconds < 0 ? "快退" : "快进"
-            return "\(direction) \(max(1, Int(abs(seconds).rounded()))) 秒"
-        case .pause(let paused): return paused ? "已暂停" : "继续播放"
-        case .hold: return "两倍速播放"
+            let direction = seconds < 0 ? String(localized: "快退") : String(localized: "快进")
+            return String(localized: "\(direction) \(max(1, Int(abs(seconds).rounded()))) 秒")
+        case .pause(let paused): return paused ? String(localized: "已暂停") : String(localized: "继续播放")
+        case .hold: return String(localized: "两倍速播放")
         }
     }
 }

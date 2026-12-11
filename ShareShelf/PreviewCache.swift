@@ -12,8 +12,8 @@ enum CacheBadge {
 
     var title: String {
         switch self {
-        case .automatic: "已自动缓存"
-        case .manual: "已手动缓存"
+        case .automatic: String(localized: "已自动缓存")
+        case .manual: String(localized: "已手动缓存")
         }
     }
 

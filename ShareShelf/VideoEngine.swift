@@ -8,9 +8,9 @@ enum VideoTrackKind: String, CaseIterable, Identifiable, Sendable {
     var id: Self { self }
     var title: String {
         switch self {
-        case .video: "视频轨道"
-        case .audio: "音轨"
-        case .sub: "字幕"
+        case .video: String(localized: "视频轨道")
+        case .audio: String(localized: "音轨")
+        case .sub: String(localized: "字幕")
         }
     }
     var property: String {
@@ -70,11 +70,11 @@ enum VideoEngineError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .initialization: "无法启动 libmpv。"
-        case .unreadable: "libmpv 无法打开此视频。"
-        case .noVideo: "文件中没有可播放的视频轨道。"
-        case .timedOut: "读取视频超时。"
-        case .probeLimit: "未能在预览读取范围内取得视频信息。"
+        case .initialization: String(localized: "无法启动 libmpv。")
+        case .unreadable: String(localized: "libmpv 无法打开此视频。")
+        case .noVideo: String(localized: "文件中没有可播放的视频轨道。")
+        case .timedOut: String(localized: "读取视频超时。")
+        case .probeLimit: String(localized: "未能在预览读取范围内取得视频信息。")
         }
     }
 }
@@ -403,9 +403,9 @@ enum VideoSubtitleError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .unsupported: "此字幕文件格式暂不支持。"
-        case .tooLarge: "字幕文件超过 64 MiB。"
-        case .unreadable: "无法读取此字幕。请检查文件内容和格式。"
+        case .unsupported: String(localized: "此字幕文件格式暂不支持。")
+        case .tooLarge: String(localized: "字幕文件超过 64 MiB。")
+        case .unreadable: String(localized: "无法读取此字幕。请检查文件内容和格式。")
         }
     }
 }

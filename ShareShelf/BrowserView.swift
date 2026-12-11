@@ -21,13 +21,13 @@ struct LoginView: View {
                     .font(.system(size: 34, weight: .medium))
                     .foregroundStyle(.tint)
                     .accessibilityHidden(true)
-                Text("连接服务器").font(.largeTitle.bold())
+                Text(String(localized: "连接服务器")).font(.largeTitle.bold())
                 if !model.server.endpoints.isEmpty {
-                    Text("已配置 \(model.server.endpoints.count) 个连接地址")
+                    Text(String(localized: "已配置 \(model.server.endpoints.count) 个连接地址"))
                         .font(.callout).foregroundStyle(.secondary)
                 }
                 if model.server.endpoints.isEmpty {
-                    Text("请返回服务器列表配置连接地址。")
+                    Text(String(localized: "请返回服务器列表配置连接地址。"))
                         .font(.callout).foregroundStyle(.secondary)
                 }
                 if model.savedLogin != nil && !showPasswordForm {
@@ -46,7 +46,7 @@ struct LoginView: View {
 
     private var savedLoginPanel: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("已保存的登录").font(.headline)
+            Text(String(localized: "已保存的登录")).font(.headline)
             Text(unlockHelp).font(.callout).foregroundStyle(.secondary)
             loginMessage
             Button {
@@ -56,14 +56,14 @@ struct LoginView: View {
                 HStack {
                     if busy { ProgressView().controlSize(.small) }
                     else { Image(systemName: "lock.open") }
-                    Text(model.connection == .unlocking ? "正在验证…" :
-                         model.connection == .signingIn ? "正在连接…" : "解锁并连接")
+                    Text(model.connection == .unlocking ? String(localized: "正在验证…") :
+                         model.connection == .signingIn ? String(localized: "正在连接…") : String(localized: "解锁并连接"))
                 }
                 .frame(maxWidth: .infinity, minHeight: 29)
             }
             .buttonStyle(.borderedProminent)
             .disabled(model.server.endpoints.isEmpty || model.connection != .signedOut)
-            Button("使用账号密码登录") { switchLoginMode(showPassword: true) }
+            Button(String(localized: "使用账号密码登录")) { switchLoginMode(showPassword: true) }
                 .frame(maxWidth: .infinity)
                 .disabled(model.connection != .signedOut)
         }
@@ -72,27 +72,27 @@ struct LoginView: View {
     private var passwordForm: some View {
         VStack(alignment: .leading, spacing: 18) {
             #if os(iOS)
-            TextField("用户名", text: $username)
+            TextField(String(localized: "用户名"), text: $username)
                 .textContentType(.username)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
             #else
-            TextField("用户名", text: $username)
+            TextField(String(localized: "用户名"), text: $username)
             #endif
-            SecureField("密码", text: $password)
+            SecureField(String(localized: "密码"), text: $password)
                 .textContentType(.password)
                 .onSubmit(signIn)
             if model.shares.count > 1 {
-                Picker("连接后打开", selection: $model.selectedShare) {
+                Picker(String(localized: "连接后打开"), selection: $model.selectedShare) {
                     ForEach(model.shares) { Text($0.title).tag(Optional($0)) }
                 }
             }
-            Toggle("保存登录，下次用设备验证解锁", isOn: $remember)
+            Toggle(String(localized: "保存登录，下次用设备验证解锁"), isOn: $remember)
             loginMessage
             Button(action: signIn) {
                 HStack {
                     if model.connection == .signingIn { ProgressView().controlSize(.small) }
-                    Text(model.connection == .signingIn ? "正在连接…" : "连接")
+                    Text(model.connection == .signingIn ? String(localized: "正在连接…") : String(localized: "连接"))
                 }
                 .frame(maxWidth: .infinity, minHeight: 29)
             }
@@ -100,7 +100,7 @@ struct LoginView: View {
             .disabled(!canConnect)
             .keyboardShortcut(.defaultAction)
             if model.savedLogin != nil {
-                Button("返回已保存的登录") { switchLoginMode(showPassword: false) }
+                Button(String(localized: "返回已保存的登录")) { switchLoginMode(showPassword: false) }
                     .frame(maxWidth: .infinity)
                     .disabled(model.connection != .signedOut)
             }
@@ -124,12 +124,12 @@ struct LoginView: View {
     private var unlockHelp: String {
         #if os(macOS)
         if model.savedLogin?.storage == .secureEnclave {
-            "用 Touch ID 或 Mac 登录密码解锁已保存的 SMB 登录信息。"
+            String(localized: "用 Touch ID 或 Mac 登录密码解锁已保存的 SMB 登录信息。")
         } else {
-            "用 Touch ID、Apple Watch 或 Mac 登录密码解锁已保存的 SMB 登录信息。"
+            String(localized: "用 Touch ID、Apple Watch 或 Mac 登录密码解锁已保存的 SMB 登录信息。")
         }
         #else
-        "用 Face ID、Touch ID 或设备密码解锁已保存的 SMB 登录信息。"
+        String(localized: "用 Face ID、Touch ID 或设备密码解锁已保存的 SMB 登录信息。")
         #endif
     }
 
@@ -150,14 +150,14 @@ private struct ConnectionStatus: View {
     var body: some View {
         switch model.connection {
         case .online:
-            Label("已连接", systemImage: "checkmark.circle").font(.caption).foregroundStyle(.secondary)
+            Label(String(localized: "已连接"), systemImage: "checkmark.circle").font(.caption).foregroundStyle(.secondary)
         case .reconnecting:
             HStack {
                 ProgressView().controlSize(.small)
-                Text("正在重新连接…")
+                Text(String(localized: "正在重新连接…"))
             }.font(.caption)
         default:
-            Button("重新连接", systemImage: "arrow.clockwise") { Task { await model.reconnect() } }
+            Button(String(localized: "重新连接"), systemImage: "arrow.clockwise") { Task { await model.reconnect() } }
                 .font(.caption)
                 .disabled(model.isWriting)
         }
@@ -190,17 +190,17 @@ struct AppSettings: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("自动缓存") {
-                    LabeledContent("每个服务器的缓存上限", value: capacityLabel)
+                Section(String(localized: "自动缓存")) {
+                    LabeledContent(String(localized: "每个服务器的缓存上限"), value: capacityLabel)
                     Slider(value: Binding(get: { sliderPosition }, set: { limitIndex = $0 }),
                            in: 0...Double(stops.count - 1), step: 1) {
-                        Text("自动缓存上限")
+                        Text(String(localized: "自动缓存上限"))
                     } minimumValueLabel: {
                         Text("128 MiB")
                     } maximumValueLabel: {
                         Text("10 GiB")
                     }
-                    Button("应用") {
+                    Button(String(localized: "应用")) {
                         let applied = limit
                         currentLimit = applied
                         Task {
@@ -209,25 +209,25 @@ struct AppSettings: View {
                     }
                     .disabled(limit == currentLimit)
                 }
-                Section("缓存管理") {
+                Section(String(localized: "缓存管理")) {
                     ForEach(models.filter { $0.cache != nil }, id: \.server.id) { model in
                         if let cache = model.cache {
                             NavigationLink(model.server.title) {
                                 Form { CacheSettings(model: model, cache: cache) }
                                     .formStyle(.grouped)
-                                    .navigationTitle("缓存管理")
+                                    .navigationTitle(String(localized: "缓存管理"))
                             }
                         }
                     }
                     if !models.contains(where: { $0.cache != nil }) {
-                        Text("连接服务器后可管理其本地缓存。").foregroundStyle(.secondary)
+                        Text(String(localized: "连接服务器后可管理其本地缓存。")).foregroundStyle(.secondary)
                     }
                 }
             }
             .formStyle(.grouped)
-            .navigationTitle("设置")
+            .navigationTitle(String(localized: "设置"))
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("完成") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button(String(localized: "完成")) { dismiss() } }
             }
         }
         #if os(macOS)
@@ -245,17 +245,17 @@ private struct CacheSettings: View {
 
     var body: some View {
         Section {
-            LabeledContent("缓存总占用", value: formatted(model.cacheStatus.totalBytes))
-            LabeledContent("自动缓存", value: formatted(model.cacheStatus.automaticBytes))
-            LabeledContent("手动缓存", value: formatted(model.cacheStatus.manualBytes))
+            LabeledContent(String(localized: "缓存总占用"), value: formatted(model.cacheStatus.totalBytes))
+            LabeledContent(String(localized: "自动缓存"), value: formatted(model.cacheStatus.automaticBytes))
+            LabeledContent(String(localized: "手动缓存"), value: formatted(model.cacheStatus.manualBytes))
             if model.cacheStatus.pendingRemovalBytes > 0 {
-                LabeledContent("待释放", value: formatted(model.cacheStatus.pendingRemovalBytes))
+                LabeledContent(String(localized: "待释放"), value: formatted(model.cacheStatus.pendingRemovalBytes))
             }
-            Button("清理自动缓存") {
+            Button(String(localized: "清理自动缓存")) {
                 Task {
                     let cleared = await cache.clearAutomatic()
-                    cacheMessage = cleared ? "已清理自动缓存。"
-                        : "部分副本暂时无法清理，请稍后重试。"
+                    cacheMessage = cleared ? String(localized: "已清理自动缓存。")
+                        : String(localized: "部分副本暂时无法清理，请稍后重试。")
                 }
             }
             .disabled(model.cacheStatus.automatic.isEmpty && model.cacheStatus.pendingRemovalBytes == 0)
@@ -263,12 +263,12 @@ private struct CacheSettings: View {
                 Text(cacheMessage).font(.footnote).foregroundStyle(.secondary)
             }
         } header: {
-            Text("缓存")
+            Text(String(localized: "缓存"))
         }
 
         Section {
             if model.cacheStatus.manualFiles.isEmpty {
-                Text("暂无手动缓存文件").foregroundStyle(.secondary)
+                Text(String(localized: "暂无手动缓存文件")).foregroundStyle(.secondary)
             }
             ForEach(model.cacheStatus.manualFiles) { entry in
                 HStack {
@@ -291,23 +291,23 @@ private struct CacheSettings: View {
                         Image(systemName: "trash")
                     }
                     .buttonStyle(.borderless)
-                    .help("移除本地副本")
-                    .accessibilityLabel("移除 \(entry.file.name) 的本地副本")
+                    .help(String(localized: "移除本地副本"))
+                    .accessibilityLabel(String(localized: "移除 \(entry.file.name) 的本地副本"))
                 }
             }
         } header: {
-            Text("手动缓存文件")
+            Text(String(localized: "手动缓存文件"))
         } footer: {
-            Text("手动缓存会保留到你主动移除。")
+            Text(String(localized: "手动缓存会保留到你主动移除。"))
         }
-        .alert("移除手动缓存？", isPresented: $confirmRemoval, presenting: selectedCopy) { entry in
-            Button("移除本地副本", role: .destructive) {
+        .alert(String(localized: "移除手动缓存？"), isPresented: $confirmRemoval, presenting: selectedCopy) { entry in
+            Button(String(localized: "移除本地副本"), role: .destructive) {
                 Task {
                     do {
                         try await cache.removeManual(entry.id)
                         cacheMessage = nil
                     } catch {
-                        cacheMessage = "无法移除本地副本，请稍后重试。"
+                        cacheMessage = String(localized: "无法移除本地副本，请稍后重试。")
                     }
                 }
             }
@@ -418,7 +418,7 @@ struct DirectoryView: View {
         directoryContent
         .navigationTitle(location.title)
         .toolbar { directoryToolbar }
-        .searchable(text: $filter, prompt: "筛选当前目录")
+        .searchable(text: $filter, prompt: String(localized: "筛选当前目录"))
         .onChange(of: showsHiddenFiles) { _, _ in
             selection = selection.filter(isVisibleByName)
         }
@@ -448,7 +448,7 @@ struct DirectoryView: View {
             }
         }
         .sheet(item: $renameTarget) { item in
-            ItemNameView(title: "重命名", action: "保存", initialName: item.name, isLocal: location.isLocal) { name in
+            ItemNameView(title: String(localized: "重命名"), action: String(localized: "保存"), initialName: item.name, isLocal: location.isLocal) { name in
                 guard let parent = item.location.parent else { return }
                 try await model.rename(item, to: name, in: parent)
                 if selection.contains(item.id) { selection = [parent.child(name)] }
@@ -459,9 +459,9 @@ struct DirectoryView: View {
             FileViewer(opening: opening, model: model)
         }
         #endif
-        .alert(location.isLocal ? "移到废纸篓？" : "永久删除\(targets.count == 1 ? "此项目" : "这 \(targets.count) 项")？", isPresented: $showDelete) {
-            Button("取消", role: .cancel) {}
-            Button(location.isLocal ? "移到废纸篓" : "永久删除", role: .destructive) {
+        .alert(deleteTitle, isPresented: $showDelete) {
+            Button(String(localized: "取消"), role: .cancel) {}
+            Button(location.isLocal ? String(localized: "移到废纸篓") : String(localized: "永久删除"), role: .destructive) {
                 perform(.delete, on: targets)
             }
         } message: {
@@ -497,7 +497,7 @@ struct DirectoryView: View {
     private var previewPane: some View {
         let file = previewedFile
         return VStack(spacing: 0) {
-            Text(file?.name ?? "预览")
+            Text(file?.name ?? String(localized: "预览"))
                 .font(.headline)
                 .lineLimit(1)
                 .padding(.leading, 32)
@@ -509,7 +509,7 @@ struct DirectoryView: View {
                     FileContent(item: file, model: model,
                                 folderFiles: file.id.parent.flatMap { model.snapshot(for: $0)?.items } ?? [])
                 } else {
-                    ContentUnavailableView("选择一个文件以预览", systemImage: "doc")
+                    ContentUnavailableView(String(localized: "选择一个文件以预览"), systemImage: "doc")
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -529,8 +529,8 @@ struct DirectoryView: View {
         .buttonStyle(.plain)
         .padding(.leading, 2)
         .padding(.top, 6)
-        .help("向右收起预览")
-        .accessibilityLabel("收起预览")
+        .help(String(localized: "向右收起预览"))
+        .accessibilityLabel(String(localized: "收起预览"))
     }
 
     private var previewDividerHitArea: some View {
@@ -550,9 +550,9 @@ struct DirectoryView: View {
             if !location.isLocal && model.connection != .online {
                 HStack {
                     if let timestamp = model.snapshot(for: location)?.timestamp {
-                        Text("已断开 · 更新于 \(timestamp, format: .dateTime.hour().minute())")
+                        Text(String(localized: "已断开 · 更新于 \(timestamp.formatted(.dateTime.hour().minute()))"))
                     } else {
-                        Text("服务器未连接")
+                        Text(String(localized: "服务器未连接"))
                     }
                     Spacer()
                     ConnectionStatus(model: model)
@@ -565,12 +565,12 @@ struct DirectoryView: View {
                 HStack {
                     Label(error, systemImage: "exclamationmark.circle")
                     Spacer()
-                    Button("刷新") { refreshDirectory() }.disabled(!canRead)
+                    Button(String(localized: "刷新")) { refreshDirectory() }.disabled(!canRead)
                 }
                 .font(.callout).padding(10)
             }
             if model.isWriting || (model.isLoading && !items.isEmpty && model.current == location) {
-                ProgressView().progressViewStyle(.linear).accessibilityLabel(model.isWriting ? "正在处理" : "正在刷新")
+                ProgressView().progressViewStyle(.linear).accessibilityLabel(model.isWriting ? String(localized: "正在处理") : String(localized: "正在刷新"))
             }
             ScrollViewReader { scroller in
                 listContent.onChange(of: createdFolder) { _, folder in
@@ -585,10 +585,10 @@ struct DirectoryView: View {
             #if os(iOS)
             if choosing {
                 HStack {
-                    Text("已选 \(selected.count) 项").font(.subheadline).foregroundStyle(.secondary)
+                    Text(String(localized: "已选 \(selected.count) 项")).font(.subheadline).foregroundStyle(.secondary)
                     Spacer()
-                    Button("移动", systemImage: "folder") { move = MoveSelection(items: selected) }
-                    Button("删除", systemImage: "trash", role: .destructive) { confirmDelete(selected) }
+                    Button(String(localized: "移动"), systemImage: "folder") { move = MoveSelection(items: selected) }
+                    Button(String(localized: "删除"), systemImage: "trash", role: .destructive) { confirmDelete(selected) }
                 }
                 .buttonStyle(.bordered)
                 .disabled(!canWrite || selected.isEmpty)
@@ -604,11 +604,11 @@ struct DirectoryView: View {
         #if os(macOS)
         if location.isLocal && !model.localHomeAuthorized {
             ContentUnavailableView {
-                Label("个人目录 ~", systemImage: "house")
+                Label(String(localized: "个人目录 ~"), systemImage: "house")
             } description: {
-                Text("允许访问后，这里会显示本机个人目录的内容。")
+                Text(String(localized: "允许访问后，这里会显示本机个人目录的内容。"))
             } actions: {
-                Button("允许访问…") { Task { await model.authorizeLocalHome() } }
+                Button(String(localized: "允许访问…")) { Task { await model.authorizeLocalHome() } }
                     .disabled(model.isRequestingLocalHome)
             }
         } else {
@@ -622,22 +622,22 @@ struct DirectoryView: View {
     @ViewBuilder private func populatedList(_ rows: [RemoteFile]) -> some View {
         if rows.isEmpty {
             if model.isLoading && model.current == location && items.isEmpty {
-                VStack { ProgressView("正在读取目录…") }.frame(maxWidth: .infinity, maxHeight: .infinity)
+                VStack { ProgressView(String(localized: "正在读取目录…")) }.frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let error = model.directoryError, model.current == location, items.isEmpty {
                 ContentUnavailableView {
-                    Label("无法读取目录", systemImage: "exclamationmark.folder")
+                    Label(String(localized: "无法读取目录"), systemImage: "exclamationmark.folder")
                 } description: {
                     Text(error)
                 } actions: {
-                    Button("重试") { refreshDirectory() }.disabled(!canRead)
+                    Button(String(localized: "重试")) { refreshDirectory() }.disabled(!canRead)
                 }
             } else {
                 ContentUnavailableView {
-                    Label(filter.isEmpty ? (canRead ? "此文件夹为空" : "无可用目录快照") : "没有匹配的文件",
+                    Label(filter.isEmpty ? (canRead ? String(localized: "此文件夹为空") : String(localized: "无可用目录快照")) : String(localized: "没有匹配的文件"),
                           systemImage: filter.isEmpty ? "folder" : "magnifyingglass")
                 } actions: {
-                    if !filter.isEmpty { Button("清除筛选") { filter = "" } }
-                    else if canWrite { Button("新建文件夹") { showCreate = true } }
+                    if !filter.isEmpty { Button(String(localized: "清除筛选")) { filter = "" } }
+                    else if canWrite { Button(String(localized: "新建文件夹")) { showCreate = true } }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .fileDrop(model: model, to: location)
@@ -687,9 +687,9 @@ struct DirectoryView: View {
         let ancestors = location.ancestors
         return HStack(spacing: 8) {
             if let parent = location.parent {
-                Button("返回上级", systemImage: "chevron.left") { navigate(parent) }
+                Button(String(localized: "返回上级"), systemImage: "chevron.left") { navigate(parent) }
                     .labelStyle(.iconOnly)
-                    .help("返回上级")
+                    .help(String(localized: "返回上级"))
                     .fileDrop(model: model, to: parent)
             }
 
@@ -700,7 +700,7 @@ struct DirectoryView: View {
                             .buttonStyle(.plain)
                             .foregroundStyle(.tint)
                             .help(ancestor.breadcrumb)
-                            .accessibilityHint("打开此上层目录")
+                            .accessibilityHint(String(localized: "打开此上层目录"))
                             .fileDrop(model: model, to: ancestor)
                         breadcrumbSeparator
                     }
@@ -710,14 +710,14 @@ struct DirectoryView: View {
 
                 HStack(spacing: 6) {
                     if !ancestors.isEmpty {
-                        Menu("上层目录", systemImage: "ellipsis") {
+                        Menu(String(localized: "上层目录"), systemImage: "ellipsis") {
                             ForEach(ancestors) { ancestor in
                                 Button(ancestor.breadcrumb) { navigate(ancestor) }
                             }
                         }
                         .labelStyle(.iconOnly)
                         .menuIndicator(.hidden)
-                        .help("选择上层目录")
+                        .help(String(localized: "选择上层目录"))
                         breadcrumbSeparator
                     }
                     currentBreadcrumb
@@ -736,7 +736,7 @@ struct DirectoryView: View {
             .lineLimit(1)
             .truncationMode(.middle)
             .help(location.title)
-            .accessibilityLabel("当前目录：\(location.title)")
+            .accessibilityLabel(String(localized: "当前目录：\(location.title)"))
             .fileDrop(model: model, to: location)
     }
 
@@ -749,7 +749,7 @@ struct DirectoryView: View {
 
     private func fileTable(_ rows: [RemoteFile]) -> some View {
         Table(rows, selection: $selection, columnCustomization: $columns) {
-            TableColumn("名称") { item in
+            TableColumn(String(localized: "名称")) { item in
                 HStack(spacing: 3) {
                     disclosure(for: item)
                     FileRow(item: item, cacheBadge: model.cacheStatus.badge(for: item),
@@ -762,7 +762,7 @@ struct DirectoryView: View {
             .customizationID("name")
             .disabledCustomizationBehavior([.reorder, .visibility])
 
-            TableColumn("修改日期") { item in
+            TableColumn(String(localized: "修改日期")) { item in
                 let value = item.modified?.formatted(.dateTime.year().month(.twoDigits).day(.twoDigits)) ?? "—"
                 metadataCell(value)
             }
@@ -771,7 +771,7 @@ struct DirectoryView: View {
             .customizationID("modified")
             .disabledCustomizationBehavior([.reorder, .visibility])
 
-            TableColumn("大小") { item in
+            TableColumn(String(localized: "大小")) { item in
                 metadataCell(item.sizeLabel ?? "—")
             }
             .width(min: 72, ideal: 110)
@@ -818,8 +818,8 @@ struct DirectoryView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help(branchErrors[file.id] ?? (isOpen ? "收起文件夹" : "展开文件夹"))
-            .accessibilityLabel(isOpen ? "收起 \(file.name)" : "展开 \(file.name)")
+            .help(branchErrors[file.id] ?? (isOpen ? String(localized: "收起文件夹") : String(localized: "展开文件夹")))
+            .accessibilityLabel(isOpen ? String(localized: "收起 \(file.name)") : String(localized: "展开 \(file.name)"))
         } else {
             Color.clear.frame(width: 16, height: 20).accessibilityHidden(true)
         }
@@ -888,35 +888,35 @@ struct DirectoryView: View {
     @ToolbarContentBuilder private var directoryToolbar: some ToolbarContent {
         #if os(macOS)
         ToolbarItemGroup {
-            Button("新建文件夹", systemImage: "folder.badge.plus") { showCreate = true }
+            Button(String(localized: "新建文件夹"), systemImage: "folder.badge.plus") { showCreate = true }
                 .disabled(!canWrite)
-            Button("刷新", systemImage: "arrow.clockwise") { refreshDirectory() }.disabled(!canRead)
-            Button(showsPreview ? "隐藏预览面板" : "显示预览面板", systemImage: "sidebar.right") {
+            Button(String(localized: "刷新"), systemImage: "arrow.clockwise") { refreshDirectory() }.disabled(!canRead)
+            Button(showsPreview ? String(localized: "隐藏预览面板") : String(localized: "显示预览面板"), systemImage: "sidebar.right") {
                 showsPreview.toggle()
             }
-            .help(showsPreview ? "隐藏预览面板" : "显示预览面板")
+            .help(showsPreview ? String(localized: "隐藏预览面板") : String(localized: "显示预览面板"))
             .disabled(!canShowPreviewPane)
             hiddenFilesButton
                 .keyboardShortcut(".", modifiers: [.command, .shift])
-            Menu("操作", systemImage: "ellipsis.circle") {
+            Menu(String(localized: "操作"), systemImage: "ellipsis.circle") {
                 sortPicker
                 Divider()
                 pasteMenu(to: location)
-                Button("移动到…", systemImage: "folder") { move = MoveSelection(items: selected) }
+                Button(String(localized: "移动到…"), systemImage: "folder") { move = MoveSelection(items: selected) }
                     .disabled(!canWrite || selected.isEmpty)
-                Button("删除", systemImage: "trash", role: .destructive) { confirmDelete(selected) }
+                Button(String(localized: "删除"), systemImage: "trash", role: .destructive) { confirmDelete(selected) }
                     .disabled(!canWrite || selected.isEmpty)
             }
         }
         #else
         ToolbarItemGroup(placement: .topBarTrailing) {
             hiddenFilesButton
-            Menu("操作", systemImage: "ellipsis.circle") {
-                Button("新建文件夹", systemImage: "folder.badge.plus") { showCreate = true }
+            Menu(String(localized: "操作"), systemImage: "ellipsis.circle") {
+                Button(String(localized: "新建文件夹"), systemImage: "folder.badge.plus") { showCreate = true }
                     .disabled(!canWrite)
                 sortPicker
                 pasteMenu(to: location)
-                Button(choosing ? "结束选择" : "选择", systemImage: "checkmark.circle") {
+                Button(choosing ? String(localized: "结束选择") : String(localized: "选择"), systemImage: "checkmark.circle") {
                     choosing.toggle()
                     selection.removeAll()
                 }
@@ -925,19 +925,19 @@ struct DirectoryView: View {
         #endif
     }
 
-    private var hiddenFilesTitle: String { showsHiddenFiles ? "隐藏隐藏文件" : "显示隐藏文件" }
+    private var hiddenFilesTitle: String { showsHiddenFiles ? String(localized: "隐藏隐藏文件") : String(localized: "显示隐藏文件") }
     private var hiddenFilesIcon: String { showsHiddenFiles ? "eye.slash" : "eye" }
 
     private var hiddenFilesButton: some View {
         Button(hiddenFilesTitle, systemImage: hiddenFilesIcon) { showsHiddenFiles.toggle() }
             .labelStyle(.iconOnly)
             .help(hiddenFilesTitle)
-            .accessibilityValue(showsHiddenFiles ? "已显示" : "已隐藏")
+            .accessibilityValue(showsHiddenFiles ? String(localized: "已显示") : String(localized: "已隐藏"))
     }
 
     private var sortPicker: some View {
-        Picker("排序方式", selection: $order) {
-            ForEach(FileSort.allCases) { Text($0.rawValue).tag($0) }
+        Picker(String(localized: "排序方式"), selection: $order) {
+            ForEach(FileSort.allCases) { Text($0.title).tag($0) }
         }
     }
 
@@ -946,12 +946,12 @@ struct DirectoryView: View {
             let single = files.count == 1
             let canModify = canWrite && !files.contains { Server.protects($0.location) }
             if single {
-                ContextMenuAction("打开", icon: item.isDirectory ? "folder" : "arrow.up.right.square") {
+                ContextMenuAction(String(localized: "打开"), icon: item.isDirectory ? "folder" : "arrow.up.right.square") {
                     open(item)
                 }
                 #if os(macOS)
                 if !item.isDirectory {
-                    ContextMenuAction("预览", icon: "eye") {
+                    ContextMenuAction(String(localized: "预览"), icon: "eye") {
                         selection = [item.id]
                         showsPreview = true
                     }
@@ -960,17 +960,17 @@ struct DirectoryView: View {
                 Divider()
             }
 
-            ContextMenuAction("复制", icon: "doc.on.doc") { model.copyToClipboard(files) }
+            ContextMenuAction(String(localized: "复制"), icon: "doc.on.doc") { model.copyToClipboard(files) }
             if single {
-                if item.isDirectory { pasteMenu(to: item.location, title: "粘贴到此文件夹") }
-                ContextMenuAction(item.location.isLocal ? "复制本机路径" : "复制共享内路径", icon: "link") {
+                if item.isDirectory { pasteMenu(to: item.location, title: String(localized: "粘贴到此文件夹")) }
+                ContextMenuAction(item.location.isLocal ? String(localized: "复制本机路径") : String(localized: "复制共享内路径"), icon: "link") {
                     copyPath(item.location)
                 }
             }
 
             Divider()
 
-            ContextMenuAction("原地克隆", icon: "plus.square.on.square") {
+            ContextMenuAction(String(localized: "原地克隆"), icon: "plus.square.on.square") {
                 Task {
                     for (parent, items) in Dictionary(grouping: files, by: { $0.location.parent }) {
                         if let parent { _ = await model.apply(.copy(parent), to: items, in: location) }
@@ -979,17 +979,17 @@ struct DirectoryView: View {
             }
             .disabled(!canWrite)
             if single {
-                ContextMenuAction("重命名…", icon: "pencil") { renameTarget = item }
+                ContextMenuAction(String(localized: "重命名…"), icon: "pencil") { renameTarget = item }
                     .disabled(!canModify)
             }
-            ContextMenuAction("移动到…", icon: "arrow.right.square") { move = MoveSelection(items: files) }
+            ContextMenuAction(String(localized: "移动到…"), icon: "arrow.right.square") { move = MoveSelection(items: files) }
                 .disabled(!canModify)
 
             if single, !item.location.isLocal { remoteQuickActions(for: item) }
 
             Divider()
 
-            ContextMenuAction(item.location.isLocal ? "移到废纸篓" : "删除", icon: "trash", role: .destructive) {
+            ContextMenuAction(item.location.isLocal ? String(localized: "移到废纸篓") : String(localized: "删除"), icon: "trash", role: .destructive) {
                 confirmDelete(files)
             }
             .disabled(!canModify)
@@ -1002,7 +1002,7 @@ struct DirectoryView: View {
         if !item.isDirectory {
             let cached = model.cacheStatus.badge(for: item) == .manual
             Divider()
-            ContextMenuAction(cached ? "已手动缓存" : "手动缓存到此设备", icon: cached ? "pin.circle.fill" : "pin") {
+            ContextMenuAction(cached ? String(localized: "已手动缓存") : String(localized: "手动缓存到此设备"), icon: cached ? "pin.circle.fill" : "pin") {
                 model.manuallyCache(item)
             }
             .disabled(!model.isOnline || cached || model.cachingManually != nil)
@@ -1011,7 +1011,7 @@ struct DirectoryView: View {
         if item.isDirectory {
             let favorite = model.favorites.contains(item.location)
             Divider()
-            ContextMenuAction(favorite ? "从收藏移除" : "添加到收藏", icon: favorite ? "star.slash" : "star") {
+            ContextMenuAction(favorite ? String(localized: "从收藏移除") : String(localized: "添加到收藏"), icon: favorite ? "star.slash" : "star") {
                 model.toggleFavorite(item.location)
             }
         }
@@ -1019,16 +1019,16 @@ struct DirectoryView: View {
     }
 
     @ViewBuilder private var directoryMenu: some View {
-        ContextMenuAction("新建文件夹", icon: "folder.badge.plus") { showCreate = true }
+        ContextMenuAction(String(localized: "新建文件夹"), icon: "folder.badge.plus") { showCreate = true }
             .disabled(!canWrite)
         pasteMenu(to: location)
         Divider()
-        ContextMenuAction("刷新", icon: "arrow.clockwise") { refreshDirectory() }
+        ContextMenuAction(String(localized: "刷新"), icon: "arrow.clockwise") { refreshDirectory() }
             .disabled(!canRead)
         ContextMenuAction(hiddenFilesTitle, icon: hiddenFilesIcon) { showsHiddenFiles.toggle() }
     }
 
-    private func pasteMenu(to target: Location, title: String = "粘贴") -> some View {
+    private func pasteMenu(to target: Location, title: String = String(localized: "粘贴")) -> some View {
         ContextMenuAction(title, icon: "doc.on.clipboard") {
             perform(.copy(target), on: model.copiedItems)
         }
@@ -1070,13 +1070,19 @@ struct DirectoryView: View {
         #endif
     }
 
+    private var deleteTitle: String {
+        if location.isLocal { return String(localized: "移到废纸篓？") }
+        if targets.count == 1 { return String(localized: "永久删除此项目？") }
+        return String(localized: "永久删除这 \(targets.count) 项？")
+    }
+
     private var deleteMessage: String {
-        if location.isLocal { return "所选项目将移到废纸篓。" }
+        if location.isLocal { return String(localized: "所选项目将移到废纸篓。") }
         let name = targets.count == 1 ? targets.first.map { "「\($0.name)」" } : nil
         if targets.contains(where: \.isDirectory) {
-            return "\(name ?? "所选项目")及其中的全部文件和子文件夹（包括隐藏项目）将从服务器永久删除。"
+            return String(localized: "\(name ?? String(localized: "所选项目"))及其中的全部文件和子文件夹（包括隐藏项目）将从服务器永久删除。")
         }
-        return "\(name ?? "所选项目")将从服务器永久删除。"
+        return String(localized: "\(name ?? String(localized: "所选项目"))将从服务器永久删除。")
     }
 
     private func confirmDelete(_ items: [RemoteFile]) {
@@ -1349,7 +1355,7 @@ private struct FileRow: View {
             if isCaching {
                 ProgressView()
                     .controlSize(.small)
-                    .accessibilityLabel("正在手动缓存")
+                    .accessibilityLabel(String(localized: "正在手动缓存"))
             } else if let cacheBadge {
                 Image(systemName: cacheBadge.icon)
                     .font(.caption)
@@ -1359,7 +1365,7 @@ private struct FileRow: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityHint(item.isDirectory ? "文件夹" : PreviewKind(item).title)
+        .accessibilityHint(item.isDirectory ? String(localized: "文件夹") : PreviewKind(item).title)
     }
 
     #if os(iOS)
@@ -1387,7 +1393,7 @@ private struct ItemNameView: View {
     let saveName: (String) async throws -> Void
     let isLocal: Bool
 
-    init(title: String = "新建文件夹", action: String = "创建", initialName: String = "", isLocal: Bool = false,
+    init(title: String = String(localized: "新建文件夹"), action: String = String(localized: "创建"), initialName: String = "", isLocal: Bool = false,
          saveName: @escaping (String) async throws -> Void) {
         self.title = title
         self.action = action
@@ -1399,14 +1405,14 @@ private struct ItemNameView: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField("名称", text: $name).onSubmit(save)
+                TextField(String(localized: "名称"), text: $name).onSubmit(save)
                 if let error { Text(error).foregroundStyle(.secondary) }
-                if saving { ProgressView("正在保存…") }
+                if saving { ProgressView(String(localized: "正在保存…")) }
             }
             .formStyle(.grouped)
             .navigationTitle(title)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() }.disabled(saving) }
+                ToolbarItem(placement: .cancellationAction) { Button(String(localized: "取消")) { dismiss() }.disabled(saving) }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(action, action: save).disabled(!Location.validComponent(cleanName, local: isLocal) || saving)
                 }
@@ -1470,7 +1476,7 @@ private struct MovePicker: View {
         NavigationStack {
             List {
                 if availableLocations.count > 1 {
-                    Section("同一共享中的位置") {
+                    Section(String(localized: "同一共享中的位置")) {
                         ForEach(availableLocations) { share in
                             Button(share.title, systemImage: share.icon) { destination = share.location }
                         }
@@ -1478,11 +1484,11 @@ private struct MovePicker: View {
                 }
                 Section {
                     if let parent = current.parent {
-                        Button("返回上级", systemImage: "chevron.up") { destination = parent }
+                        Button(String(localized: "返回上级"), systemImage: "chevron.up") { destination = parent }
                     }
-                    if isLoading { ProgressView("正在读取目录…") }
+                    if isLoading { ProgressView(String(localized: "正在读取目录…")) }
                     else if let error { Text(error).foregroundStyle(.secondary) }
-                    else if visibleDirectories.isEmpty { Text("此处没有可进入的文件夹").foregroundStyle(.secondary) }
+                    else if visibleDirectories.isEmpty { Text(String(localized: "此处没有可进入的文件夹")).foregroundStyle(.secondary) }
                     ForEach(visibleDirectories) { item in
                         Button {
                             destination = item.location
@@ -1494,14 +1500,14 @@ private struct MovePicker: View {
                 } header: {
                     Text(current.breadcrumb)
                 } footer: {
-                    Text("已选择 \(items.count) 项")
+                    Text(String(localized: "已选择 \(items.count) 项"))
                 }
             }
-            .navigationTitle("移动到…")
+            .navigationTitle(String(localized: "移动到…"))
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(String(localized: "取消")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("移动到此文件夹") {
+                    Button(String(localized: "移动到此文件夹")) {
                         dismiss()
                         submit(current)
                     }.disabled(!canSelect)
