@@ -1,35 +1,43 @@
 # ShareShelf
 
-ShareShelf 是一款面向 macOS 15 和 iOS 18 及以上版本的 SwiftUI SMB 文件客户端。支持用户配置的服务器与共享、目录筛选与排序、新建文件夹、同一共享内移动、删除，以及 PDF、TXT 和图片预览。视频由 libmpv 播放。
+[简体中文](README.zh-CN.md)
 
-## 视频播放
+ShareShelf is a SwiftUI file browser for SMB shares on macOS 15 and iOS 18 or later. It connects to multiple servers over encrypted SMB 3 and provides native file browsing, previews, and media playback.
 
-在 macOS 选中视频后按空格，右侧会显示时长、分辨率和编码等信息。双击视频打开独立播放器。iOS 点按视频即可打开播放器。
+- **Browse and manage files.** Discover shares, filter and sort folders, and create, rename, move, copy, or delete items. On macOS, browse your local home folder and save remote folders as favorites.
+- **Preview and play media.** Preview PDFs, text, and images. Play audio and video from the current folder, with video handled by libmpv. On macOS, press Space to toggle the preview pane or double-click a file to open it separately.
+- **Keep files available locally.** ShareShelf caches recently accessed files. You can set the automatic cache limit and keep selected files in the manual cache.
+- **Choose your language.** The interface supports English and Simplified Chinese and follows the system or per-app language setting. Server names, filenames, and custom favorite names appear as entered.
 
-播放器支持 ← / → 跳转 15 秒、拖动进度条、切换内嵌视频轨道、音轨和字幕，以及从播放队列切换同目录视频。右上角显示已写入的本地缓存比例，超出自动缓存上限时显示流式缓冲状态。播放队列里的「自动播放下一集」默认关闭。
+## Download
 
-## 配置服务器
+Get the [Apple Silicon DMG from GitHub Releases](https://github.com/Hukeqing/ShareShelf/releases). Open it and drag ShareShelf into Applications. The DMG has no Developer ID signature or notarization ticket, so macOS may ask you to approve it under **System Settings → Privacy & Security**. Build the iOS app in Xcode.
 
-从侧栏底部添加服务器，填写显示名称和一个或多个按优先级排列的 SMB 地址（含端口）。共享名称可留空，应用登录后会自动发现共享。如果服务器禁止列出共享，可右键编辑服务器并手动填写共享名称。应用会并行检测地址并连接首个可用入口；仅使用加密 SMB 3。可登记并同时保持多个服务器连接。
+## Connect to a server
 
-每个服务器的设置保存在本机，密码使用设备验证保护的现有登录存储方式。缓存和收藏按服务器及账号隔离。旧版构建配置不再读取；升级后请重新添加服务器并登录。
+1. Choose **Add Server** at the bottom of the sidebar. Enter a display name and one or more SMB addresses with their ports, in priority order.
+2. Leave share names blank to discover shares after connecting. If your server blocks discovery, edit the server and enter the names manually.
+3. Select the server and sign in. If prompted, allow local network access. You can save your login for later device authentication.
 
-## 在 Xcode 中运行
+ShareShelf probes addresses in parallel and uses the first available one in the configured order. Saved logins, caches, and favorites are kept locally and scoped to their server or account as appropriate.
 
-1. 打开 `ShareShelf.xcodeproj`，选择 `ShareShelf` 方案。工程使用 [本地 AMSMB2 源码包](Vendor/AMSMB2/README.md)。首次构建会下载固定版本的 [MPVKit 1.0.0](https://github.com/mpvkit/MPVKit/tree/1.0.0)。
-2. 运行目标选择 `My Mac`、已安装的 iPhone 模拟器或已连接的 iPhone。真机安装需要在 **Signing & Capabilities** 中选择自己的开发团队。
-3. 运行后选择可访问的共享入口并登录。若系统提示局域网权限，请按你的网络环境授权。
+## Build from source
 
-本机默认开发者目录指向 Command Line Tools 时，可以在命令前指定完整 Xcode 路径。
+Open `ShareShelf.xcodeproj` and select the **ShareShelf** scheme. Choose **My Mac**, an installed iPhone simulator, or a connected iPhone. Select your development team under **Signing & Capabilities** to run on an iPhone.
+
+The project uses a [vendored AMSMB2 package](Vendor/AMSMB2/README.md) and pins [MPVKit 1.0.0](https://github.com/mpvkit/MPVKit/tree/1.0.0). The first build needs network access to resolve MPVKit.
 
 ```sh
-DEVELOPER_DIR="/Applications/Xcode.app/Contents/Developer" \
-  xcodebuild -project ShareShelf.xcodeproj -scheme ShareShelf \
+xcodebuild -project ShareShelf.xcodeproj -scheme ShareShelf \
   -destination 'generic/platform=macOS' -derivedDataPath DerivedData/macOS build
 ```
 
-视频预览优先按需读取，播放器打开失败时可选择「下载后播放」。预览下载上限为 TXT 4 MiB、PDF 与图片 128 MiB、视频 4 GiB。删除需要确认，支持文件和空目录。
+If `xcodebuild` resolves to Command Line Tools, set `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` for the command.
 
-## 许可证
+## Project documentation
 
-ShareShelf 自有源码采用 [GPL-3.0-only](LICENSE)。第三方组件按各自条款分发，详见[第三方声明](THIRD_PARTY_NOTICES.md)。[发布说明](RELEASING.md)区分源码发布和签名安装包。
+- [Repository guidelines](AGENTS.md)
+- [Release guide](RELEASING.md)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+ShareShelf's own source code is licensed under [GPL-3.0-only](LICENSE). Third-party components retain their respective licenses.

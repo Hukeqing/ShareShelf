@@ -1,5 +1,7 @@
 # Third-party notices
 
+[简体中文](docs/zh-CN/THIRD_PARTY_NOTICES.md)
+
 ShareShelf's license applies to its own code. Third-party files retain their original copyright and license terms.
 
 | Component | Source and notices |

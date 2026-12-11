@@ -13,3 +13,8 @@ xcuserdata/
 *.provisionprofile
 *.xcarchive
 *.ipa
+
+# Internal design documents and mockups
+/SMB 客户端 PRD.md
+/ShareShelf 内嵌视频播放器设计.md
+/assets/shareshelf-concept.png

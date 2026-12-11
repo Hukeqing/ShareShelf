@@ -1,5 +1,7 @@
 # Releasing ShareShelf
 
+[简体中文](docs/zh-CN/RELEASING.md)
+
 ## Source release
 
 Create the first public commit from the reviewed source tree. If importing an existing Git repository, scan all commits, tags and branches planned for publication for private endpoint values and credentials before pushing. Review the tracked file list separately. Exclude local Xcode state, provisioning profiles, private configuration, crash reports, and build products. Retain the shared Xcode scheme and `Package.resolved`.
