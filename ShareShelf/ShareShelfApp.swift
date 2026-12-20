@@ -6,15 +6,48 @@ struct ShareShelfApp: App {
         WindowGroup {
             ShelfBrowser()
                 #if os(macOS)
+                .task { AppUpdater.shared.start() }
                 .frame(minWidth: 750, minHeight: 490)
                 #endif
         }
         #if os(macOS)
         .defaultSize(width: 1050, height: 680)
-        .commands { CommandGroup(replacing: .newItem) {} }
+        .commands { BrowserCommands() }
         #endif
     }
 }
+
+#if os(macOS)
+private struct BrowserActions: FocusedValueKey {
+    typealias Value = BrowserActions
+    let settings: () -> Void
+    let addServer: () -> Void
+}
+
+private extension FocusedValues {
+    var browserActions: BrowserActions? {
+        get { self[BrowserActions.self] }
+        set { self[BrowserActions.self] = newValue }
+    }
+}
+
+private struct BrowserCommands: Commands {
+    @FocusedValue(\.browserActions) private var actions
+
+    var body: some Commands {
+        CommandGroup(replacing: .appSettings) {
+            Button(String(localized: "设置") + "…") { actions?.settings() }
+                .keyboardShortcut(",", modifiers: .command)
+                .disabled(actions == nil)
+        }
+        CommandGroup(replacing: .newItem) {
+            Button(String(localized: "添加服务器") + "…") { actions?.addServer() }
+                .keyboardShortcut("k", modifiers: .command)
+                .disabled(actions == nil)
+        }
+    }
+}
+#endif
 
 private struct ShelfBrowser: View {
     private static let storageKey = "ShareShelf.ServerProfiles.v1"
@@ -65,6 +98,12 @@ private struct ShelfBrowser: View {
             detail
         }
         .disabled(updatingServer)
+        #if os(macOS)
+        .focusedSceneValue(\.browserActions, updatingServer || showingSettings || editor != nil ? nil : BrowserActions(
+            settings: { showingSettings = true },
+            addServer: { editor = ServerEdit(profile: nil) }
+        ))
+        #endif
         .tint(Color(red: 0.23, green: 0.33, blue: 0.83))
         .onChange(of: selection) { _, next in
             if let id = next?.serverID, let profile = profiles.first(where: { $0.id == id }) {
@@ -192,6 +231,9 @@ private struct ShelfBrowser: View {
                 Button(String(localized: "设置"), systemImage: "gearshape") { showingSettings = true }
                 .help(String(localized: "设置"))
                 Spacer()
+                #if os(macOS)
+                UpdateButton()
+                #endif
             }
             .labelStyle(.iconOnly)
             .buttonStyle(.borderless)

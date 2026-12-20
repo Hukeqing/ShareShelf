@@ -255,6 +255,26 @@
         }
       }
     },
+    "下载更新": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download Update"
+          }
+        }
+      }
+    },
+    "不更新": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
+          }
+        }
+      }
+    },
     "两倍速播放": {
       "localizations": {
         "en": {
@@ -585,6 +605,16 @@
         }
       }
     },
+    "发现新版本时，在侧栏提示下载。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show a download button in the sidebar when an update is available."
+          }
+        }
+      }
+    },
     "取消": {
       "localizations": {
         "en": {
@@ -675,6 +705,16 @@
         }
       }
     },
+    "后台下载新版本，确认后重启安装。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download updates in the background and restart after confirmation."
+          }
+        }
+      }
+    },
     "后退 15 秒": {
       "localizations": {
         "en": {
@@ -701,6 +741,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stop After Track"
+          }
+        }
+      }
+    },
+    "启动时": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At launch"
           }
         }
       }
@@ -831,6 +881,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The subtitle file exceeds 64 MiB."
+          }
+        }
+      }
+    },
+    "安装失败，请检查应用目录写入权限或重新下载安装包。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installation failed. Check write access to the app folder or download the update again."
           }
         }
       }
@@ -1885,6 +1945,16 @@
         }
       }
     },
+    "更新并重启": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update and Restart"
+          }
+        }
+      }
+    },
     "服务器": {
       "localizations": {
         "en": {
@@ -2745,6 +2815,26 @@
         }
       }
     },
+    "自动更新": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic updates"
+          }
+        }
+      }
+    },
+    "自动检查": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check automatically"
+          }
+        }
+      }
+    },
     "自动缓存": {
       "localizations": {
         "en": {
@@ -2981,6 +3071,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adjust Volume"
+          }
+        }
+      }
+    },
+    "软件更新": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Software Update"
           }
         }
       }
@@ -3231,6 +3331,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Retry"
+          }
+        }
+      }
+    },
+    "重试下载": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry Download"
           }
         }
       }

@@ -190,6 +190,9 @@ struct AppSettings: View {
     var body: some View {
         NavigationStack {
             Form {
+                #if os(macOS)
+                UpdateSettings()
+                #endif
                 Section(String(localized: "自动缓存")) {
                     LabeledContent(String(localized: "每个服务器的缓存上限"), value: capacityLabel)
                     Slider(value: Binding(get: { sliderPosition }, set: { limitIndex = $0 }),
@@ -889,12 +892,16 @@ struct DirectoryView: View {
         #if os(macOS)
         ToolbarItemGroup {
             Button(String(localized: "新建文件夹"), systemImage: "folder.badge.plus") { showCreate = true }
+                .keyboardShortcut("n", modifiers: [.command, .shift])
                 .disabled(!canWrite)
-            Button(String(localized: "刷新"), systemImage: "arrow.clockwise") { refreshDirectory() }.disabled(!canRead)
+            Button(String(localized: "刷新"), systemImage: "arrow.clockwise") { refreshDirectory() }
+                .keyboardShortcut("r", modifiers: .command)
+                .disabled(!canRead)
             Button(showsPreview ? String(localized: "隐藏预览面板") : String(localized: "显示预览面板"), systemImage: "sidebar.right") {
                 showsPreview.toggle()
             }
             .help(showsPreview ? String(localized: "隐藏预览面板") : String(localized: "显示预览面板"))
+            .keyboardShortcut("p", modifiers: [.command, .option])
             .disabled(!canShowPreviewPane)
             hiddenFilesButton
                 .keyboardShortcut(".", modifiers: [.command, .shift])
